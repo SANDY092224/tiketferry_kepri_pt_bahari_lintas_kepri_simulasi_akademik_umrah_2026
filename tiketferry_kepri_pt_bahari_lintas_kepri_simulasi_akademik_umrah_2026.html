@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>TiketFerry Kepri — PT Bahari Lintas Kepri (Simulasi Akademik)</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F5F5F7;
+    --surface-2: #FBFBFD;
+    --surface-hover: #ECECF0;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-solid: #E5E5EA;
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #1D1D1F;
+    --text-2: #6E6E73;
+    --text-3: #86868B;
+    --blue: #0066CC;
+    --blue-bright: #0071E3;
+    --blue-soft: rgba(0, 113, 227, 0.09);
+    --green: #1D8A4E;
+    --green-soft: rgba(29, 138, 78, 0.10);
+    --amber: #B4690E;
+    --amber-soft: rgba(180, 105, 14, 0.11);
+    --red: #C9302C;
+    --red-soft: rgba(201, 48, 44, 0.10);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --r-sm: 10px;
+    --r: 14px;
+    --r-lg: 20px;
+    --r-xl: 26px;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.05);
+    --shadow-md: 0 12px 36px rgba(0,0,0,0.09);
+    --shadow-lg: 0 24px 64px rgba(0,0,0,0.14);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --nav-h: 52px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.48;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  .muted { color: var(--text-2); }
+  .tertiary { color: var(--text-3); }
+  .small { font-size: 12.5px; }
+  .xs { font-size: 11px; }
+  .fw-5 { font-weight: 500; }
+  .fw-6 { font-weight: 600; }
+  .fw-7 { font-weight: 700; }
+  .mono { font-family: var(--mono); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+
+  /* =========================================================
+     TOP FROSTED GLASS NAVBAR (52px)
+     ========================================================= */
+  .navbar {
+    position: sticky; top: 0; z-index: 100; height: var(--nav-h);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1320px; margin: 0 auto; height: 100%; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--text); color: #fff;
+    display: grid; place-items: center; box-shadow: var(--shadow-xs);
+  }
+  .brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+  .brand-sub { font-size: 10.5px; color: var(--text-2); letter-spacing: -0.01em; }
+
+  /* Sliding Segmented Control */
+  .seg-wrap {
+    position: relative; display: inline-flex; align-items: center;
+    background: var(--surface); padding: 3px; border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.03); overflow-x: auto; max-width: 100%;
+    scrollbar-width: none;
+  }
+  .seg-wrap::-webkit-scrollbar { display: none; }
+  .seg-pill {
+    position: absolute; top: 3px; left: 3px; height: calc(100% - 6px);
+    border-radius: 999px; background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.09), 0 0 0 0.5px rgba(0,0,0,0.04);
+    transition: transform 0.32s var(--ease-spring), width 0.32s var(--ease-spring);
+    pointer-events: none; z-index: 0; will-change: transform, width;
+  }
+  .seg-btn {
+    position: relative; z-index: 1; padding: 5.5px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 500; color: var(--text-2); white-space: nowrap;
+    transition: color 0.22s ease;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { color: var(--text); font-weight: 600; }
+
+  .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    position: relative; width: 32px; height: 32px; border-radius: 999px;
+    display: grid; place-items: center; color: var(--text-2);
+    transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--surface); color: var(--text); }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active-on { color: var(--amber); background: var(--amber-soft); }
+  .icon-badge {
+    position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px;
+    padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff;
+    font-size: 9.5px; font-weight: 700; display: grid; place-items: center;
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  /* =========================================================
+     BUTTONS, BADGES, CARDS, FORMS
+     ========================================================= */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; padding: 0 15px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    transition: transform 0.16s var(--ease-spring), background 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.965); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: var(--text); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #333336; }
+  .btn-blue { background: var(--blue-bright); color: #fff; }
+  .btn-blue:hover:not(:disabled) { opacity: 0.92; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface); }
+  .btn-soft { background: var(--surface); color: var(--text); }
+  .btn-soft:hover:not(:disabled) { background: var(--surface-hover); }
+  .btn-danger { background: var(--red-soft); color: var(--red); }
+  .btn-danger:hover:not(:disabled) { opacity: 0.86; }
+  .btn-sm { min-height: 30px; padding: 0 12px; font-size: 12px; }
+  .btn-lg { min-height: 44px; padding: 0 22px; font-size: 14px; font-weight: 600; }
+  .btn-block { width: 100%; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap; letter-spacing: -0.005em;
+  }
+  .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .badge-nodot::before { display: none; }
+  .badge-neutral { background: var(--surface); color: var(--text-2); }
+  .badge-green { background: var(--green-soft); color: var(--green); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+  .card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 20px;
+    box-shadow: var(--shadow-xs);
+  }
+  .card-soft {
+    background: var(--surface); border: 1px solid transparent;
+    border-radius: var(--r-lg); padding: 18px;
+  }
+  .card-bento {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 18px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11.5px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
+  .input, .select {
+    width: 100%; min-height: 38px; padding: 0 12px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+    outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .input:focus, .select:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(0,113,227,0.14); }
+
+  /* =========================================================
+     MAIN SHELL & PAGE TRANSITIONS
+     ========================================================= */
+  .shell { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
+  .view-enter { animation: viewIn 0.34s var(--ease-spring) both; }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Shimmer Skeleton */
+  .skeleton {
+    border-radius: var(--r-lg); height: 118px;
+    background: linear-gradient(90deg, #F5F5F7 25%, #ECECF0 50%, #F5F5F7 75%);
+    background-size: 200% 100%; animation: shimmer 1.1s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* =========================================================
+     MODE A: PASSENGER
+     ========================================================= */
+  .hero {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .hero h1 {
+    margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); font-weight: 700;
+    letter-spacing: -0.036em; line-height: 1.08;
+  }
+  .hero p { margin: 0; font-size: 15px; color: var(--text-2); max-width: 560px; }
+
+  .ctrl-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .offline-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 16px; border-radius: var(--r); background: var(--amber-soft);
+    color: var(--amber); font-size: 12.5px; font-weight: 500; margin-bottom: 16px;
+    border: 1px solid rgba(180,105,14,0.18);
+  }
+
+  .passenger-layout { display: flex; justify-content: center; gap: 28px; align-items: flex-start; }
+  .passenger-layout.full { display: block; }
+  .passenger-frame {
+    width: 100%; transition: max-width 0.35s var(--ease-spring), border-radius 0.35s var(--ease-spring);
+  }
+  .passenger-layout.mobile .passenger-frame {
+    max-width: 416px; border: 1px solid var(--border-strong); border-radius: 40px;
+    padding: 14px 14px 20px; background: var(--bg);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.10);
+  }
+  .phone-pill-top {
+    display: none; width: 92px; height: 20px; border-radius: 999px;
+    background: var(--text); margin: 0 auto 14px;
+  }
+  .passenger-layout.mobile .phone-pill-top { display: block; }
+
+  /* Search Widget */
+  .search-card {
+    background: var(--bg); border: 1px solid var(--border-solid);
+    border-radius: var(--r-xl); padding: 18px; box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .route-row {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end;
+  }
+  .swap-btn {
+    width: 38px; height: 38px; border-radius: 999px; background: var(--surface);
+    color: var(--text); display: grid; place-items: center; flex-shrink: 0;
+    transition: transform 0.35s var(--ease-spring), background 0.18s ease;
+  }
+  .swap-btn:hover { background: var(--surface-hover); }
+  .swap-btn.rotated { transform: rotate(180deg); }
+
+  /* 7-Day Calendar Strip */
+  .cal-strip {
+    display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 8px;
+    overflow-x: auto; padding: 14px 0 4px; scrollbar-width: none;
+  }
+  .cal-strip::-webkit-scrollbar { display: none; }
+  .cal-day {
+    padding: 9px 8px; border-radius: 12px; background: var(--surface); text-align: center;
+    border: 1px solid transparent; transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  }
+  .cal-day:hover { background: var(--surface-hover); }
+  .cal-day:active { transform: scale(0.96); }
+  .cal-day.active { background: var(--text); color: #fff; }
+  .cal-day.active .cal-sub { color: rgba(255,255,255,0.72); }
+  .cal-dow { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .cal-num { font-size: 16px; font-weight: 700; margin: 1px 0; }
+  .cal-sub { font-size: 10px; color: var(--text-2); }
+
+  /* Stepper */
+  .stepper-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--bg);
+  }
+  .step-btn {
+    width: 26px; height: 26px; border-radius: 999px; background: var(--surface);
+    color: var(--text); font-weight: 600; display: grid; place-items: center;
+    transition: background 0.16s ease, transform 0.12s ease;
+  }
+  .step-btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .step-btn:active:not(:disabled) { transform: scale(0.9); }
+  .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Schedule Card */
+  .sched-list { display: grid; gap: 12px; }
+  .sched-card {
+    background: var(--bg); border: 1px solid var(--border-solid);
+    border-radius: var(--r-lg); padding: 18px;
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  .sched-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--border-strong); }
+  .sched-main {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .timeline-bar {
+    flex: 1; min-width: 110px; display: flex; align-items: center; gap: 8px;
+  }
+  .timeline-line { flex: 1; height: 1px; background: var(--border-strong); position: relative; }
+  .timeline-line::before, .timeline-line::after {
+    content: ""; position: absolute; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3);
+  }
+  .timeline-line::before { left: 0; }
+  .timeline-line::after { right: 0; background: var(--text); }
+  .progress-track { height: 5px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--text); transition: width 0.35s var(--ease-spring); }
+  .progress-fill.warn { background: var(--amber); }
+  .progress-fill.danger { background: var(--red); }
+
+  /* Apple Wallet Boarding Pass */
+  .pass-card {
+    position: relative; background: #fff; border: 1px solid var(--border-solid);
+    border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .pass-top { padding: 18px 20px 14px; background: var(--surface-2); border-bottom: 1px dashed var(--border-strong); position: relative; }
+  .pass-top::before, .pass-top::after {
+    content: ""; position: absolute; bottom: -10px; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--border-solid);
+  }
+  .pass-top::before { left: -11px; }
+  .pass-top::after { right: -11px; }
+  .pass-body { padding: 18px 20px; }
+  .qr-frame {
+    width: 192px; height: 192px; margin: 0 auto; padding: 10px;
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    display: grid; place-items: center;
+  }
+  .qr-frame canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+  /* =========================================================
+     MODE B: ADMIN OPERATOR
+     ========================================================= */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 18px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+  .kpi-val { font-size: 28px; font-weight: 700; letter-spacing: -0.032em; margin: 6px 0 2px; line-height: 1.1; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); background: #fff; }
+  table.data { width: 100%; border-collapse: collapse; min-width: 720px; }
+  table.data th, table.data td {
+    padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-size: 13px;
+  }
+  table.data th { background: var(--surface-2); font-size: 11.5px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data tbody tr { transition: background 0.14s ease; }
+  table.data tbody tr:hover { background: var(--surface-2); }
+
+  /* Scanner */
+  .scanner-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  .viewfinder {
+    position: relative; aspect-ratio: 16/10; border-radius: var(--r-lg);
+    background: #141416; overflow: hidden; display: grid; place-items: center;
+  }
+  .viewfinder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vf-corners {
+    position: relative; z-index: 2; width: 170px; height: 170px;
+    border-radius: 18px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.42);
+    border: 2px solid rgba(255,255,255,0.8); overflow: hidden;
+  }
+  .vf-laser {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: #4DA3FF; box-shadow: 0 0 12px #4DA3FF;
+    animation: laserScan 2.1s var(--ease-spring) infinite;
+  }
+  @keyframes laserScan { 0%, 100% { transform: translateY(10px); } 50% { transform: translateY(158px); } }
+
+  /* =========================================================
+     MODE C: PMBOK
+     ========================================================= */
+  .gantt-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r); background: #fff; }
+  .gantt-table { width: 100%; border-collapse: collapse; min-width: 920px; font-size: 12px; }
+  .gantt-table th, .gantt-table td { border-bottom: 1px solid var(--border); padding: 7px 4px; text-align: center; }
+  .gantt-table th:first-child, .gantt-table td:first-child { text-align: left; min-width: 240px; padding-left: 14px; }
+  .gantt-table th { background: var(--surface-2); font-weight: 600; color: var(--text-2); }
+  .gantt-holiday { background: rgba(180,105,14,0.06); }
+  .gantt-bar {
+    height: 18px; border-radius: 6px; background: #D2D2D7; cursor: pointer;
+    transition: transform 0.16s ease, opacity 0.16s ease;
+  }
+  .gantt-bar.critical { background: var(--blue-bright); }
+  .gantt-bar:hover { opacity: 0.82; transform: scaleY(1.12); }
+  .milestone-diamond {
+    display: inline-block; width: 10px; height: 10px; background: var(--text);
+    transform: rotate(45deg); border-radius: 2px;
+  }
+
+  /* Heatmap 5x5 */
+  .heatmap-grid {
+    display: grid; grid-template-columns: 36px repeat(5, 1fr); gap: 6px; max-width: 440px;
+  }
+  .hm-cell {
+    aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center;
+    font-size: 12px; font-weight: 600; border: 1px solid rgba(0,0,0,0.05);
+    cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hm-cell:hover { transform: scale(1.05); }
+  .hm-cell.selected { box-shadow: 0 0 0 2.5px var(--text); }
+  .hm-low { background: var(--green-soft); color: var(--green); }
+  .hm-med { background: var(--amber-soft); color: var(--amber); }
+  .hm-high { background: var(--red-soft); color: var(--red); }
+
+  /* Stakeholder 2x2 Quadrant */
+  .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quad-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; min-height: 120px; }
+
+  /* =========================================================
+     SVG TOOLTIP, DRAWER, MODAL / BOTTOM SHEET, TOAST
+     ========================================================= */
+  .svg-tip {
+    position: fixed; z-index: 300; pointer-events: none;
+    background: rgba(29,29,31,0.92); color: #fff; padding: 7px 11px;
+    border-radius: 9px; font-size: 11.5px; box-shadow: var(--shadow-md);
+    opacity: 0; transform: translateY(4px); transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .svg-tip.show { opacity: 1; transform: translateY(0); }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: grid; place-items: center; padding: 18px;
+    opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+    background: #fff; border-radius: 22px; box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    transform: translateY(16px) scale(0.97);
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); z-index: 2;
+  }
+  .modal-body { padding: 20px; }
+
+  /* Notification Slide-over Drawer */
+  .drawer-ov {
+    position: fixed; inset: 0; z-index: 210; background: rgba(0,0,0,0.24);
+    backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+  }
+  .drawer-ov.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 215;
+    width: min(390px, 100vw); background: #fff; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform 0.34s var(--ease-spring);
+  }
+  .drawer-ov.open + .drawer { transform: translateX(0); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 24px); z-index: 350;
+    background: rgba(29,29,31,0.94); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.28s var(--ease-spring);
+    max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Mobile Bottom Tab Bar */
+  .bottom-bar {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 99;
+    height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(255,255,255,0.84); backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--border); grid-template-columns: repeat(3, 1fr);
+  }
+  .bbar-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 10.5px; font-weight: 500; color: var(--text-3);
+  }
+  .bbar-btn.active { color: var(--text); font-weight: 600; }
+
+  #printArea { display: none; }
+  @media print {
+    .no-print { display: none !important; }
+    #printArea { display: block !important; padding: 16px; color: #000; }
+    body { background: #fff !important; }
+  }
+
+  @media (max-width: 900px) {
+    .scanner-grid { grid-template-columns: 1fr; }
+    .quad-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .brand-sub, .nav-mode-wrap { display: none; }
+    .bottom-bar { display: grid; }
+    .shell { padding: 16px 14px 90px; }
+    .route-row { grid-template-columns: 1fr; }
+    .swap-btn { justify-self: center; }
+    .overlay { place-items: end center; padding: 0; }
+    .modal { max-width: 100%; border-radius: 24px 24px 0 0; max-height: 92vh; transform: translateY(100%); }
+    .overlay.open .modal { transform: translateY(0); }
+    .toast { bottom: 76px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar no-print">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">TiketFerry Kepri</div>
+        <div class="brand-sub">PT Bahari Lintas Kepri · UMRAH 2026</div>
+      </div>
+    </div>
+
+    <div class="seg-wrap nav-mode-wrap" data-seg-group="mainMode" role="tablist">
+      <div class="seg-pill"></div>
+      <button class="seg-btn active" data-mode="passenger">Penumpang</button>
+      <button class="seg-btn" data-mode="admin">Admin Operator</button>
+      <button class="seg-btn" data-mode="pmbok">Ringkasan PMBOK</button>
+    </div>
+
+    <div class="nav-actions">
+      <button id="toggleOfflineBtn" class="icon-btn" title="Simulasi Jaringan Lemah (Offline)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+      </button>
+      <button id="toggleSoundBtn" class="icon-btn" title="Suara Chime: Aktif">
+        <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <button id="openNotifBtn" class="icon-btn" title="Pusat Notifikasi">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="navNotifBadge" class="icon-badge hidden">0</span>
+      </button>
+      <button id="resetDemoBtn" class="btn btn-sm btn-secondary">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell no-print">
+  <section id="view-passenger"></section>
+  <section id="view-admin" class="hidden"></section>
+  <section id="view-pmbok" class="hidden"></section>
+</main>
+
+<!-- Mobile Bottom Tab Bar -->
+<nav class="bottom-bar no-print" aria-label="Navigasi Mobile">
+  <button class="bbar-btn active" data-mode="passenger">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>
+    <span>Penumpang</span>
+  </button>
+  <button class="bbar-btn" data-mode="admin">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Admin</span>
+  </button>
+  <button class="bbar-btn" data-mode="pmbok">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
+    <span>PMBOK</span>
+  </button>
+</nav>
+
+<!-- Modal / Bottom Sheet -->
+<div class="overlay no-print" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="margin:0;font-size:15px;font-weight:700;letter-spacing:-0.02em;">Modal</h3>
+      <button id="modalCloseBtn" class="btn btn-sm btn-soft">Tutup</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Notification Drawer -->
+<div class="drawer-ov no-print" id="drawerOv"></div>
+<aside class="drawer no-print" id="notifDrawer" aria-label="Pusat Notifikasi">
+  <div class="modal-head">
+    <div>
+      <div style="font-size:15px;font-weight:700;">Notifikasi Real-Time</div>
+      <div class="xs muted">Update keberangkatan, tiket, &amp; boarding</div>
+    </div>
+    <button id="closeDrawerBtn" class="btn btn-sm btn-soft">Tutup</button>
+  </div>
+  <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+    <span id="drawerUnreadText" class="xs muted">0 belum dibaca</span>
+    <button id="markAllReadBtn" class="xs fw-6" style="color:var(--blue);">Tandai semua dibaca</button>
+  </div>
+  <div id="drawerBody" style="flex:1;overflow-y:auto;padding:14px 16px;display:grid;gap:10px;align-content:start;"></div>
+</aside>
+
+<div class="svg-tip no-print" id="svgTip"></div>
+<div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     1. CONSTANTS & EXACT PMBOK REPORT DATA (Kelompok_Kelas_TiketFerryKepri_Laporan.pdf)
+     ===================================================================== */
+  const STORAGE_KEY = 'tiketferry_kepri_apple_v2';
+  const LOCK_MS = 15 * 60 * 1000;
+  const TARIF = { Dewasa: 75000, Anak: 50000 };
+  const PORT_TPI = 'Tanjungpinang — Sri Bintan Pura';
+  const PORT_BTM = 'Batam — Telaga Punggur';
+  const SCHED_STATUSES = ['Tepat Waktu', 'Boarding', 'Tertunda', 'Berangkat', 'Dibatalkan'];
+
+  const PMBOK_WBS = [
+    { code:'1.1', name:'Inisiasi dan charter', start:1, end:1, pred:'—', pj:'PM', critical:true, effort:'PM 5, BA 3', cost:3700000 },
+    { code:'1.2', name:'Perencanaan proyek', start:2, end:2, pred:'1.1', pj:'PM', critical:false, effort:'PM 5, BA 3', cost:3700000 },
+    { code:'1.3', name:'Monitoring dan pengendalian', start:1, end:16, pred:'—', pj:'PM', critical:false, effort:'PM 16', cost:8000000 },
+    { code:'2.1', name:'Analisis kebutuhan', start:2, end:3, pred:'1.1', pj:'BA', critical:true, effort:'BA 8, PM 2', cost:4200000 },
+    { code:'2.2', name:'SRS dan persetujuan', start:4, end:4, pred:'2.1', pj:'BA', critical:true, effort:'BA 5, PM 1', cost:2500000 },
+    { code:'3.1', name:'UI/UX dan prototipe', start:4, end:5, pred:'2.1', pj:'UI/UX', critical:false, effort:'UI/UX 10, BA 2', cost:4800000 },
+    { code:'3.2', name:'Arsitektur, database, API', start:5, end:5, pred:'2.2', pj:'Backend', critical:true, effort:'Backend 5, Mobile 2', cost:3500000 },
+    { code:'4.1', name:'Modul jadwal dan pencarian', start:6, end:8, pred:'3.1, 3.2', pj:'Mobile', critical:false, effort:'Mobile 20, UI/UX 2', cost:10800000 },
+    { code:'4.2', name:'Pemesanan, pembayaran, e-tiket', start:8, end:11, pred:'3.2', pj:'Mobile', critical:false, effort:'Mobile 20', cost:10000000 },
+    { code:'4.3', name:'Backend dan panel admin', start:6, end:11, pred:'3.2', pj:'Backend', critical:true, effort:'Backend 30', cost:15000000 },
+    { code:'5.1', name:'Integrasi', start:12, end:12, pred:'4.1, 4.2, 4.3', pj:'Backend', critical:true, effort:'Backend 5, Mobile 5', cost:5000000 },
+    { code:'5.2', name:'Pengujian sistem', start:13, end:13, pred:'5.1', pj:'QA', critical:true, effort:'QA 8, Mobile 3', cost:4300000 },
+    { code:'5.3', name:'User Acceptance Test', start:14, end:14, pred:'5.2', pj:'QA, BA', critical:true, effort:'QA 4, BA 3, Mobile 2', cost:3600000 },
+    { code:'6.1', name:'Pelatihan operator', start:15, end:15, pred:'5.3', pj:'BA', critical:true, effort:'BA 3, QA 2', cost:1900000 },
+    { code:'6.2', name:'Rilis dan serah terima', start:16, end:16, pred:'6.1', pj:'PM', critical:true, effort:'PM 4, Backend 2, Mobile 2', cost:4000000 }
+  ];
+
+  const PMBOK_MILESTONES = [
+    { w:1, label:'Charter disetujui' },
+    { w:4, label:'SRS disetujui' },
+    { w:5, label:'Desain final' },
+    { w:11, label:'Fitur selesai' },
+    { w:14, label:'UAT diterima' },
+    { w:16, label:'Serah terima' }
+  ];
+
+  const PMBOK_NON_LABOR = [
+    { item:'Server cloud (4.3)', vol:'6 bulan × Rp750.000', sub:4500000 },
+    { item:'Domain dan SSL (6.2)', vol:'1 tahun × Rp300.000', sub:300000 },
+    { item:'Akun Google Play (6.2)', vol:'1 × Rp450.000', sub:450000 },
+    { item:'Apple Developer (6.2)', vol:'1 tahun × Rp1.750.000', sub:1750000 },
+    { item:'Tools desain & kolaborasi (1.3)', vol:'4 bulan × Rp300.000', sub:1200000 },
+    { item:'Sewa perangkat uji (5.2)', vol:'2 × Rp750.000', sub:1500000 },
+    { item:'Materi & konsumsi pelatihan (6.1)', vol:'1 paket × Rp1.000.000', sub:1000000 },
+    { item:'Survei pelabuhan (2.1)', vol:'4 kali × Rp500.000', sub:2000000 }
+  ];
+
+  const PMBOK_RISKS = [
+    { id:1, name:'Kebutuhan berubah', p:4, d:4, score:16, cat:'Tinggi', owner:'PM', resp:'Persetujuan SRS dan change request' },
+    { id:2, name:'Kursi terjual ganda', p:3, d:5, score:15, cat:'Tinggi', owner:'Backend', resp:'Satu sumber kuota, penguncian kursi' },
+    { id:3, name:'Integrasi pembayaran terlambat', p:3, d:4, score:12, cat:'Sedang', owner:'Backend', resp:'Daftar merchant sejak minggu 2' },
+    { id:4, name:'Jaringan pelabuhan lemah', p:4, d:3, score:12, cat:'Sedang', owner:'Mobile', resp:'E-tiket offline, cadangan manifes' },
+    { id:5, name:'Kebocoran data', p:2, d:5, score:10, cat:'Sedang', owner:'Backend', resp:'Enkripsi dan batasan akses' },
+    { id:6, name:'Penolakan staf loket', p:3, d:3, score:9, cat:'Sedang', owner:'BA', resp:'Libatkan sejak analisis, latih' },
+    { id:7, name:'Anggota berhalangan', p:2, d:4, score:8, cat:'Sedang', owner:'PM', resp:'Dokumentasi dan tugas pengganti' }
+  ];
+
+  const PMBOK_TEAM_PLAN = [
+    { name:'Sandy Yahya', nim:'2401020139', role:'Project Manager', desc:'Memimpin rapat dan menjelaskan arah proyek' },
+    { name:'Devina Rindumasha', nim:'2401020153', role:'Business Analyst', desc:'Masalah klien, kebutuhan, dan ruang lingkup' },
+    { name:'Teguh Hidayat', nim:'2401020168', role:'Scheduler', desc:'WBS, urutan aktivitas, dan milestone' },
+    { name:'Nurfaizah Rasikha', nim:'2401020156', role:'Cost & Resource Manager', desc:'Anggaran dan sumber daya' },
+    { name:'Muhamad Isra Dwi Firmansya', nim:'2401020143', role:'Risk & Quality Manager', desc:'Risiko, mitigasi, dan standar mutu' }
+  ];
+
+  const PMBOK_STAKEHOLDERS = [
+    { name:'Direktur Operasional (Sponsor)', power:'Tinggi', interest:'Tinggi', strategy:'Kelola erat' },
+    { name:'Pengelola Pelabuhan', power:'Tinggi', interest:'Sedang', strategy:'Konsultasi berkala' },
+    { name:'Dinas Perhubungan', power:'Tinggi', interest:'Rendah', strategy:'Jaga kepatuhan aturan' },
+    { name:'Staf Loket & Petugas Boarding', power:'Sedang', interest:'Tinggi', strategy:'Libatkan dan latih' },
+    { name:'Penumpang', power:'Rendah', interest:'Tinggi', strategy:'Survei dan uji usability' },
+    { name:'Penyedia Pembayaran', power:'Sedang', interest:'Rendah', strategy:'Pantau' }
+  ];
+
+  const PMBOK_QUALITY = [
+    ['Fungsi', 'Seluruh skenario utama lulus', 'Test case dan UAT'],
+    ['Cacat', 'Tidak ada bug kritis saat rilis', 'Bug tracker dan uji ulang'],
+    ['Performa', 'Jadwal tampil maksimal 3 detik', 'Uji pada jaringan 4G'],
+    ['Kuota', 'Tidak ada kelebihan penjualan', 'Uji transaksi bersamaan'],
+    ['Keamanan', 'Data sensitif terenkripsi', 'Review kode dan uji akses'],
+    ['Kemudahan', '8 dari 10 penguji memesan sendiri', 'Uji usability']
+  ];
+
+  const PMBOK_COMM = [
+    ['Koordinasi tim', 'PM dan tim', 'Tatap muka, chat', '3 kali seminggu'],
+    ['Laporan kemajuan', 'PM, sponsor', 'Email', 'Mingguan'],
+    ['Review deliverable', 'Tim, sponsor, staf loket', 'Rapat', 'Tiap milestone'],
+    ['Eskalasi masalah', 'PM, sponsor', 'Telepon', 'Maksimal 1×24 jam']
+  ];
+
+  /* =====================================================================
+     2. WEB AUDIO API CHIME (SUBTLE, OPTIONAL)
+     ===================================================================== */
+  let audioCtx = null;
+  function playChime(type = 'ok') {
+    if (!ui.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const tone = (freq, start, dur, gainVal = 0.06) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + start); osc.stop(now + start + dur + 0.02);
+      };
+      if (type === 'ok') { tone(587.33, 0, 0.14); tone(880, 0.08, 0.22); }
+      else if (type === 'err') { tone(240, 0, 0.15, 0.07); tone(190, 0.11, 0.22, 0.06); }
+      else { tone(660, 0, 0.09, 0.04); }
+    } catch {}
+  }
+
+  /* =====================================================================
+     3. PURE JS ISO/IEC 18004 QR CODE GENERATOR (Byte mode, V1-V4, ECC M, Canvas)
+     ===================================================================== */
+  const QRCanvas = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+    const pMul = (p, q) => {
+      const r = new Uint8Array(p.length + q.length - 1);
+      for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p[i], q[j]);
+      return r;
+    };
+    const rsGen = (deg) => {
+      let g = new Uint8Array([1]);
+      for (let i = 0; i < deg; i++) g = pMul(g, new Uint8Array([1, EXP[i]]));
+      return g;
+    };
+    const rsEnc = (data, ec) => {
+      const gen = rsGen(ec), buf = new Uint8Array(data.length + ec);
+      buf.set(data);
+      for (let i = 0; i < data.length; i++) {
+        const c = buf[i]; if (!c) continue;
+        for (let j = 0; j < gen.length; j++) buf[i + j] ^= mul(gen[j], c);
+      }
+      return buf.slice(data.length);
+    };
+    const SPECS = [
+      null,
+      { v:1, cap:16, ec:10, blocks:1, align:[] },
+      { v:2, cap:28, ec:16, blocks:1, align:[6,18] },
+      { v:3, cap:44, ec:26, blocks:1, align:[6,22] },
+      { v:4, cap:64, ec:18, blocks:2, align:[6,26] }
+    ];
+
+    function buildMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(String(text)));
+      const spec = SPECS.find(s => s && bytes.length <= s.cap - 2) || SPECS[4];
+      const payload = bytes.slice(0, spec.cap - 2);
+      const bits = [];
+      const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+      push(0b0100, 4); push(payload.length, 8); payload.forEach(b => push(b, 8));
+      for (let i = 0; i < 4 && bits.length < spec.cap * 8; i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+
+      const cw = new Uint8Array(spec.cap);
+      for (let i = 0; i < bits.length / 8; i++) {
+        let v = 0; for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b]; cw[i] = v;
+      }
+      for (let i = bits.length / 8, p = 0; i < spec.cap; i++, p++) cw[i] = p % 2 ? 0x11 : 0xEC;
+
+      const blk = spec.cap / spec.blocks, dB = [], eB = [];
+      for (let b = 0; b < spec.blocks; b++) {
+        const d = cw.slice(b * blk, (b + 1) * blk); dB.push(d); eB.push(rsEnc(d, spec.ec));
+      }
+      const stream = [];
+      for (let i = 0; i < blk; i++) for (let b = 0; b < spec.blocks; b++) stream.push(dB[b][i]);
+      for (let i = 0; i < spec.ec; i++) for (let b = 0; b < spec.blocks; b++) stream.push(eB[b][i]);
+
+      const size = 17 + spec.v * 4;
+      const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const f = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFn = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { m[r][c] = v; f[r][c] = 1; } };
+      const finder = (tr, tc) => {
+        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+          const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          setFn(tr + r, tc + c, inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0);
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { setFn(6, i, i % 2 ? 0 : 1); setFn(i, 6, i % 2 ? 0 : 1); }
+      setFn(size - 8, 8, 1);
+      if (spec.align.length) {
+        for (const r of spec.align) for (const c of spec.align) {
+          if (f[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+            setFn(r + dr, c + dc, (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc)) ? 1 : 0);
+        }
+      }
+      for (let i = 0; i < 9; i++) { if (!f[8][i]) setFn(8, i, 0); if (!f[i][8]) setFn(i, 8, 0); }
+      for (let i = 0; i < 8; i++) { if (!f[8][size - 1 - i]) setFn(8, size - 1 - i, 0); if (!f[size - 1 - i][8]) setFn(size - 1 - i, 8, 0); }
+
+      let bi = 0, total = stream.length * 8, up = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let k = 0; k < size; k++) {
+          const row = up ? size - 1 - k : k;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!f[row][c]) {
+              let bit = bi < total ? (stream[bi >>> 3] >>> (7 - (bi & 7))) & 1 : 0; bi++;
+              if ((row + c) % 2 === 0) bit ^= 1;
+              m[row][c] = bit;
+            }
+          }
+        }
+        up = !up;
+      }
+      const fmt = 0b101010000010010;
+      const fb = Array.from({ length: 15 }, (_, i) => (fmt >>> i) & 1);
+      for (let i = 0; i < 6; i++) m[8][i] = fb[i];
+      m[8][7] = fb[6]; m[8][8] = fb[7]; m[7][8] = fb[8];
+      for (let i = 9; i < 15; i++) m[14 - i][8] = fb[i];
+      for (let i = 0; i < 8; i++) m[size - 1 - i][8] = fb[i];
+      for (let i = 8; i < 15; i++) m[8][size - 15 + i] = fb[i];
+      return { m, size };
+    }
+
+    function drawToCanvas(canvas, text, cssSize = 172) {
+      if (!canvas) return;
+      const dpr = Math.min(3, window.devicePixelRatio || 2);
+      const { m, size } = buildMatrix(text);
+      const quiet = 2, total = size + quiet * 2;
+      canvas.width = Math.round(cssSize * dpr);
+      canvas.height = Math.round(cssSize * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const cell = canvas.width / total;
+      ctx.fillStyle = '#1D1D1F';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (m[r][c] === 1) {
+            ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+    }
+
+    function downloadPassPNG(order, schedule) {
+      const w = 640, h = 920;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#F5F5F7'; ctx.fillRect(0, 0, w, 170);
+      ctx.fillStyle = '#1D1D1F'; ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('TiketFerry Kepri', 44, 72);
+      ctx.fillStyle = '#6E6E73'; ctx.font = '18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('PT Bahari Lintas Kepri · E-Tiket Boarding Pass', 44, 104);
+      ctx.fillStyle = '#1D1D1F'; ctx.font = 'bold 22px monospace';
+      ctx.fillText(order.id, 44, 146);
+
+      const qr = document.createElement('canvas');
+      drawToCanvas(qr, order.id, 300);
+      ctx.drawImage(qr, (w - 300) / 2, 210, 300, 300);
+
+      ctx.strokeStyle = '#E5E5EA'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(44, 545); ctx.lineTo(w - 44, 545); ctx.stroke();
+      const rows = [
+        ['Kapal', schedule?.vessel || '-'],
+        ['Rute', `${(schedule?.origin||'').split(' ')[0]} → ${(schedule?.dest||'').split(' ')[0]}`],
+        ['Tanggal', schedule ? fmtDateShort(schedule.date) : '-'],
+        ['Waktu', schedule ? `${schedule.depart} – ${schedule.arrive} WIB` : '-'],
+        ['Dermaga', schedule?.gate || '-'],
+        ['Penumpang', `${order.passengers.length} orang (${order.passengers[0]?.name || '-'})`],
+        ['Pembayaran', `${order.payment} · ${fmtRp(order.total)}`],
+        ['Status', order.status]
+      ];
+      rows.forEach(([k, v], i) => {
+        const y = 595 + i * 36;
+        ctx.fillStyle = '#6E6E73'; ctx.font = '17px -apple-system, sans-serif'; ctx.fillText(k, 44, y);
+        ctx.fillStyle = '#1D1D1F'; ctx.font = '600 17px -apple-system, sans-serif';
+        const tw = ctx.measureText(v).width; ctx.fillText(v, w - 44 - tw, y);
+      });
+      const a = document.createElement('a'); a.download = `E-Tiket-${order.id}.png`; a.href = c.toDataURL('image/png'); a.click();
+      toast('E-Tiket PNG berhasil diunduh.');
+    }
+
+    return { drawToCanvas, downloadPassPNG };
+  })();
+
+  /* =====================================================================
+     4. UTILITIES
+     ===================================================================== */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const fmtRp = n => 'Rp' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const todayStr = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toISOString().slice(0, 10); };
+  const fmtDateShort = iso => new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('id-ID', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+  const fmtTime = iso => new Date(iso).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+  const maskId = s => { const v = String(s || ''); return v.length <= 6 ? '****' + v.slice(-2) : v.slice(0, 4) + '••••••' + v.slice(-4); };
+  const genCode = () => `BLK-${new Date().toISOString().slice(2,4)}${new Date().toISOString().slice(5,7)}-${Math.floor(1000 + Math.random()*9000)}`;
+  const badgeHTML = st => {
+    const cls = ['Tepat Waktu','Lunas','Siap Boarding','Sudah Boarding','Selesai'].includes(st) ? 'badge-green'
+      : ['Boarding','Tertunda','Menunggu Bayar'].includes(st) ? 'badge-amber'
+      : ['Dibatalkan','Ditolak'].includes(st) ? 'badge-red' : 'badge-blue';
+    return `<span class="badge ${cls}">${esc(st)}</span>`;
+  };
+
+  /* =====================================================================
+     5. STATE & SEED DATA (7+ days schedules, rich demo orders)
+     ===================================================================== */
+  function createSeed() {
+    const schedules = [];
+    let idx = 1;
+    for (let day = 0; day < 7; day++) {
+      const date = todayStr(day);
+      const templates = [
+        { code:`TF-${day+1}01`, vessel:'KM Bahari Express 01', cls:'Eksekutif', origin:PORT_TPI, dest:PORT_BTM, depart:'07:30', arrive:'08:30', gate:'Dermaga 1 · A', cap:60, price:75000, status:day===0?'Boarding':'Tepat Waktu' },
+        { code:`TF-${day+1}02`, vessel:'KM Lintas Kepri 01', cls:'Ekonomi AC', origin:PORT_TPI, dest:PORT_BTM, depart:'10:30', arrive:'11:30', gate:'Dermaga 1 · B', cap:60, price:75000, status:'Tepat Waktu' },
+        { code:`TF-${day+1}03`, vessel:'KM Bahari Express 02', cls:'Eksekutif', origin:PORT_TPI, dest:PORT_BTM, depart:'14:00', arrive:'15:00', gate:'Dermaga 2 · A', cap:50, price:75000, status:day===0?'Tertunda':'Tepat Waktu' },
+        { code:`TF-${day+1}04`, vessel:'KM Lintas Kepri 02', cls:'Ekonomi AC', origin:PORT_BTM, dest:PORT_TPI, depart:'09:00', arrive:'10:00', gate:'Gate 2 · Punggur', cap:60, price:75000, status:'Tepat Waktu' },
+        { code:`TF-${day+1}05`, vessel:'KM Bahari Express 01', cls:'Eksekutif', origin:PORT_BTM, dest:PORT_TPI, depart:'15:30', arrive:'16:30', gate:'Gate 3 · Punggur', cap:60, price:75000, status:'Tepat Waktu' }
+      ];
+      templates.forEach(t => schedules.push({ id:`JWL-${String(idx++).padStart(2,'0')}`, date, ...t }));
+    }
+
+    const now = Date.now();
+    const orders = [
+      { id:'BLK-2612-1042', scheduleId:'JWL-01', userEmail:'budi@demo.id', payment:'QRIS', status:'Siap Boarding', createdAt:new Date(now-7200e3).toISOString(), total:150000,
+        passengers:[{ name:'Budi Santoso', idType:'NIK', idNum:'2171021405900004', category:'Dewasa' },{ name:'Siti Aminah', idType:'NIK', idNum:'2171024808920007', category:'Dewasa' }] },
+      { id:'BLK-2612-1043', scheduleId:'JWL-02', userEmail:'budi@demo.id', payment:'Virtual Account', status:'Sudah Boarding', boardedAt:new Date(now-3600e3).toISOString(), createdAt:new Date(now-10800e3).toISOString(), total:75000,
+        passengers:[{ name:'Budi Santoso', idType:'NIK', idNum:'2171021405900004', category:'Dewasa' }] },
+      { id:'BLK-2612-1044', scheduleId:'JWL-03', userEmail:'budi@demo.id', payment:'E-Wallet', status:'Menunggu Bayar', lockUntil:now+13*60*1000, createdAt:new Date(now-120e3).toISOString(), total:125000,
+        passengers:[{ name:'Budi Santoso', idType:'NIK', idNum:'2171021405900004', category:'Dewasa' },{ name:'Rafi Pratama', idType:'NIK', idNum:'2171021001150002', category:'Anak' }] },
+      { id:'BLK-2612-1050', scheduleId:'JWL-03', userEmail:'rombongan@mail.id', payment:'Virtual Account', status:'Siap Boarding', createdAt:new Date(now-8400e3).toISOString(), total:3375000,
+        passengers:Array.from({length:45},(_,i)=>({ name:`Rombongan ${i+1}`, idType:'NIK', idNum:`217101010190${String(i+1).padStart(4,'0')}`, category:'Dewasa' })) },
+      { id:'BLK-2612-1051', scheduleId:'JWL-04', userEmail:'dina@mail.id', payment:'QRIS', status:'Siap Boarding', createdAt:new Date(now-5400e3).toISOString(), total:150000,
+        passengers:[{ name:'Dina Kartika', idType:'NIK', idNum:'2172015506910001', category:'Dewasa' },{ name:'Andi Wijaya', idType:'NIK', idNum:'2172011203890003', category:'Dewasa' }] },
+      { id:'BLK-2612-1052', scheduleId:'JWL-05', userEmail:'farhan@mail.id', payment:'E-Wallet', status:'Dibatalkan', createdAt:new Date(now-14400e3).toISOString(), total:75000,
+        passengers:[{ name:'Farhan Hakim', idType:'NIK', idNum:'2171031904950005', category:'Dewasa' }] }
+    ];
+
+    const notifications = [
+      { id:'N1', title:'E-Tiket Siap Digunakan', msg:'Kode booking BLK-2612-1042 tersimpan offline untuk KM Bahari Express 01 (07:30).', time:new Date(now-7200e3).toISOString(), read:false },
+      { id:'N2', title:'Kunci Kuota Berjalan (15 Menit)', msg:'Selesaikan pembayaran BLK-2612-1044 sebelum waktu habis agar kuota tidak dilepas otomatis.', time:new Date(now-120e3).toISOString(), read:false },
+      { id:'N3', title:'Jadwal TF-103 Tertunda', msg:'Estimasi keberangkatan KM Bahari Express 02 (14:00) menyesuaikan antrean dermaga.', time:new Date(now-1800e3).toISOString(), read:true }
+    ];
+
+    return {
+      users: [{ name:'Budi Santoso', email:'budi@demo.id', phone:'081270011223', nik:'2171021405900004', pass:'demo123' }],
+      currentUser: 'budi@demo.id',
+      schedules, orders, notifications,
+      scanLogs: [{ code:'BLK-2612-1043', result:'VALID', note:'Boarding berhasil', time:new Date(now-3600e3).toISOString() }]
+    };
+  }
+
+  let state = loadState();
+  const ui = {
+    mode: 'passenger', // passenger | admin | pmbok
+    passengerView: 'full', // full | mobile
+    passengerTab: 'book', // book | tickets | profile
+    offline: false,
+    soundOn: true,
+    origin: PORT_TPI,
+    dest: PORT_BTM,
+    date: todayStr(0),
+    adults: 1,
+    children: 0,
+    schedFilter: 'Semua',
+    ticketFilter: 'Semua',
+    loadingSched: false,
+    latencyMs: 120,
+    adminTab: 'dashboard', // dashboard | schedules | scanner | manifest | reports
+    adminSearch: '',
+    manifestSchedId: 'JWL-01',
+    showNik: false,
+    scanResult: null,
+    scannerStream: null,
+    repStatus: 'Semua',
+    repMethod: 'Semua',
+    pmbokTab: 'charter', // charter | gantt | budget | risk | gov
+    ganttOnlyCrit: false,
+    selectedWbs: null,
+    budgetFilter: 'Semua',
+    selectedRiskCell: null
+  };
+
+  function loadState() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return r && r.schedules && r.orders ? r : createSeed();
+    } catch { return createSeed(); }
+  }
+  const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+  const userObj = () => state.users.find(u => u.email === state.currentUser) || null;
+  const addNotif = (title, msg) => {
+    state.notifications.unshift({ id:'N'+Date.now()+Math.random(), title, msg, time:new Date().toISOString(), read:false });
+    updateNotifBadge();
+  };
+
+  function getStats(scheduleId) {
+    const s = state.schedules.find(x => x.id === scheduleId);
+    if (!s) return { sold:0, locked:0, used:0, avail:0, cap:0 };
+    let sold = 0, locked = 0;
+    state.orders.forEach(o => {
+      if (o.scheduleId !== scheduleId) return;
+      const n = o.passengers.length;
+      if (['Siap Boarding','Sudah Boarding','Selesai'].includes(o.status)) sold += n;
+      else if (o.status === 'Menunggu Bayar') locked += n;
+    });
+    return { sold, locked, used: sold + locked, avail: Math.max(0, s.cap - sold - locked), cap: s.cap };
+  }
+
+  function expireLocks() {
+    const now = Date.now(); let changed = false;
+    state.orders.forEach(o => {
+      if (o.status === 'Menunggu Bayar' && o.lockUntil && now >= o.lockUntil) {
+        o.status = 'Dibatalkan'; delete o.lockUntil;
+        addNotif('Kunci Kuota Berakhir', `Pesanan ${o.id} otomatis dibatalkan (lewat 15 menit). Kuota kembali tersedia.`);
+        changed = true;
+      }
+    });
+    if (changed) saveState();
+    return changed;
+  }
+
+  /* =====================================================================
+     6. SLIDING PILL ENGINE (rAF + ResizeObserver)
+     ===================================================================== */
+  function syncPill(groupEl) {
+    if (!groupEl) return;
+    const pill = groupEl.querySelector('.seg-pill');
+    const active = groupEl.querySelector('.seg-btn.active');
+    if (!pill || !active) return;
+    requestAnimationFrame(() => {
+      const gr = groupEl.getBoundingClientRect();
+      const ar = active.getBoundingClientRect();
+      pill.style.width = ar.width + 'px';
+      pill.style.transform = `translateX(${ar.left - gr.left - 3 + groupEl.scrollLeft}px)`;
+    });
+  }
+  const syncAllPills = () => document.querySelectorAll('.seg-wrap').forEach(syncPill);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncAllPills) : null;
+  window.addEventListener('resize', syncAllPills);
+
+  /* =====================================================================
+     7. UI HELPERS: TOAST, MODAL/BOTTOM SHEET, CONFIRM, DRAWER, TOOLTIP
+     ===================================================================== */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+  function openModal(title, html) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+  function confirmModal(title, msg, okLabel, onOk) {
+    openModal(title, `
+      <p style="margin:0 0 18px;color:var(--text-2);font-size:13.5px;">${esc(msg)}</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-secondary" id="cfCancel">Batal</button>
+        <button class="btn btn-danger" id="cfOk">${esc(okLabel)}</button>
+      </div>
+    `);
+    document.getElementById('cfCancel').onclick = closeModal;
+    document.getElementById('cfOk').onclick = () => { closeModal(); onOk(); };
+  }
+
+  function updateNotifBadge() {
+    const n = state.notifications.filter(x => !x.read).length;
+    const b = document.getElementById('navNotifBadge');
+    b.textContent = n; b.classList.toggle('hidden', n === 0);
+    document.getElementById('drawerUnreadText').textContent = `${n} belum dibaca`;
+  }
+  function openDrawer() {
+    updateNotifBadge();
+    document.getElementById('drawerBody').innerHTML = state.notifications.map(n => `
+      <div style="padding:12px 14px;border-radius:14px;border:1px solid ${n.read?'var(--border)':'rgba(0,113,227,0.22)'};background:${n.read?'var(--surface-2)':'var(--blue-soft)'};">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;">
+          <strong style="font-size:13px;">${esc(n.title)}</strong>
+          <span class="xs muted">${fmtTime(n.time)}</span>
+        </div>
+        <div class="small muted">${esc(n.msg)}</div>
+      </div>
+    `).join('');
+    document.getElementById('drawerOv').classList.add('open');
+  }
+  const closeDrawer = () => document.getElementById('drawerOv').classList.remove('open');
+
+  const tipEl = document.getElementById('svgTip');
+  function bindTooltips(scope) {
+    scope.querySelectorAll('[data-tip]').forEach(el => {
+      el.onmouseenter = (e) => { tipEl.textContent = el.dataset.tip; tipEl.classList.add('show'); tipEl.style.left = (e.clientX + 12) + 'px'; tipEl.style.top = (e.clientY - 28) + 'px'; };
+      el.onmousemove = (e) => { tipEl.style.left = (e.clientX + 12) + 'px'; tipEl.style.top = (e.clientY - 28) + 'px'; };
+      el.onmouseleave = () => tipEl.classList.remove('show');
+    });
+  }
+
+  /* =====================================================================
+     8. NAVIGATION & REAL-TIME COUNTDOWN
+     ===================================================================== */
+  function setMode(m) {
+    if (m !== 'admin' && ui.scannerStream) { ui.scannerStream.getTracks().forEach(t => t.stop()); ui.scannerStream = null; }
+    ui.mode = m;
+    document.querySelectorAll('[data-seg-group="mainMode"] .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.bbar-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    ['passenger','admin','pmbok'].forEach(k => {
+      const el = document.getElementById(`view-${k}`);
+      el.classList.toggle('hidden', k !== m);
+      if (k === m) { el.classList.remove('view-enter'); void el.offsetWidth; el.classList.add('view-enter'); }
+    });
+    syncAllPills();
+    renderCurrent();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCurrent() {
+    updateNotifBadge();
+    if (ui.mode === 'passenger') renderPassenger();
+    else if (ui.mode === 'admin') renderAdmin();
+    else renderPmbok();
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.seg-wrap').forEach(g => { syncPill(g); if (ro) ro.observe(g); });
+    });
+  }
+
+  setInterval(() => {
+    if (expireLocks()) renderCurrent();
+    document.querySelectorAll('[data-cd]').forEach(el => {
+      const rem = Math.max(0, Number(el.dataset.cd) - Date.now());
+      el.textContent = `${String(Math.floor(rem/60000)).padStart(2,'0')}:${String(Math.floor((rem%60000)/1000)).padStart(2,'0')}`;
+    });
+  }, 1000);
+
+  /* =====================================================================
+     9. MODE A: PASSENGER
+     ===================================================================== */
+  function triggerScheduleRefresh() {
+    ui.loadingSched = true;
+    renderPassenger();
+    setTimeout(() => {
+      ui.loadingSched = false;
+      ui.latencyMs = Math.floor(90 + Math.random() * 90);
+      renderPassenger();
+    }, 220);
+  }
+
+  function renderPassenger() {
+    const host = document.getElementById('view-passenger');
+    const u = userObj();
+    const totalPax = ui.adults + ui.children;
+    const myOrders = state.orders.filter(o => !u || o.userEmail === u.email);
+
+    host.innerHTML = `
+      <div class="hero">
+        <div>
+          <h1>Berlayar Lebih Tenang.</h1>
+          <p>Jadwal resmi &amp; pemesanan e-tiket ferry antarpulau <strong>Tanjungpinang ↔ Batam</strong> dengan kunci kuota real-time dan tiket QR offline.</p>
+        </div>
+        <div class="seg-wrap" data-seg-group="pLayout">
+          <div class="seg-pill"></div>
+          <button class="seg-btn ${ui.passengerView==='full'?'active':''}" data-pview="full">Layar Web</button>
+          <button class="seg-btn ${ui.passengerView==='mobile'?'active':''}" data-pview="mobile">Pratinjau HP</button>
+        </div>
+      </div>
+
+      ${ui.offline ? `
+        <div class="offline-banner">
+          <span><strong>Mode Simulasi Jaringan Lemah (Offline) aktif.</strong> Menampilkan cache jadwal terakhir &amp; E-Tiket QR offline-ready (mitigasi Risiko #4).</span>
+          <button class="btn btn-sm btn-secondary" id="disableOffBtn">Pulihkan 4G</button>
+        </div>
+      ` : ''}
+
+      <div class="ctrl-bar">
+        <div class="seg-wrap" data-seg-group="pTab">
+          <div class="seg-pill"></div>
+          <button class="seg-btn ${ui.passengerTab==='book'?'active':''}" data-ptab="book">Cari &amp; Pesan</button>
+          <button class="seg-btn ${ui.passengerTab==='tickets'?'active':''}" data-ptab="tickets">E-Tiket (${myOrders.length})</button>
+          <button class="seg-btn ${ui.passengerTab==='profile'?'active':''}" data-ptab="profile">${u ? esc(u.name.split(' ')[0]) : 'Akun'}</button>
+        </div>
+        <span class="badge ${ui.offline?'badge-amber':'badge-green'} badge-nodot tabular">
+          ${ui.offline ? 'Cache Offline' : `${(ui.latencyMs/1000).toFixed(2).replace('.',',')} dtk · 4G (target ≤3 dtk)`}
+        </span>
+      </div>
+
+      <div class="passenger-layout ${ui.passengerView}">
+        <div class="passenger-frame">
+          <div class="phone-pill-top"></div>
+          <div id="pContent"></div>
+        </div>
+      </div>
+    `;
+
+    const offBtn = document.getElementById('disableOffBtn');
+    if (offBtn) offBtn.onclick = () => { ui.offline = false; document.getElementById('toggleOfflineBtn').classList.remove('active-on'); renderPassenger(); };
+
+    const pC = document.getElementById('pContent');
+    if (ui.passengerTab === 'book') renderPassengerBook(pC, totalPax);
+    else if (ui.passengerTab === 'tickets') renderPassengerTickets(pC, myOrders);
+    else renderPassengerProfile(pC, u);
+  }
+
+  function renderPassengerBook(pC, totalPax) {
+    let list = state.schedules.filter(s => s.origin === ui.origin && s.date === ui.date);
+    if (ui.schedFilter === 'Tersedia') list = list.filter(s => getStats(s.id).avail >= totalPax && s.status !== 'Berangkat' && s.status !== 'Dibatalkan');
+    else if (ui.schedFilter === 'Boarding') list = list.filter(s => s.status === 'Boarding');
+    else if (ui.schedFilter === 'Hampir Penuh') list = list.filter(s => { const st = getStats(s.id); return st.avail > 0 && st.avail <= 15; });
+
+    const calDays = Array.from({ length: 7 }, (_, i) => {
+      const iso = todayStr(i);
+      const d = new Date(iso + 'T00:00:00');
+      const cnt = state.schedules.filter(s => s.origin === ui.origin && s.date === iso).length;
+      return { iso, dow: d.toLocaleDateString('id-ID',{weekday:'short'}), num: d.getDate(), cnt };
+    });
+
+    pC.innerHTML = `
+      <div class="search-card">
+        <div class="route-row">
+          <div class="field"><label>Pelabuhan Asal</label><input class="input" value="${esc(ui.origin)}" readonly style="background:var(--surface);" /></div>
+          <button class="swap-btn" id="swapRouteBtn" title="Tukar Arah">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+          <div class="field"><label>Pelabuhan Tujuan</label><input class="input" value="${esc(ui.dest)}" readonly style="background:var(--surface);" /></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;">
+          <div class="field">
+            <label>Dewasa (${fmtRp(TARIF.Dewasa)})</label>
+            <div class="stepper-row">
+              <button class="step-btn" id="adMinus" ${ui.adults<=1?'disabled':''}>−</button>
+              <strong class="tabular">${ui.adults}</strong>
+              <button class="step-btn" id="adPlus" ${ui.adults>=6?'disabled':''}>+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Anak-anak (${fmtRp(TARIF.Anak)})</label>
+            <div class="stepper-row">
+              <button class="step-btn" id="chMinus" ${ui.children<=0?'disabled':''}>−</button>
+              <strong class="tabular">${ui.children}</strong>
+              <button class="step-btn" id="chPlus" ${ui.children>=5?'disabled':''}>+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-strip">
+          ${calDays.map(c => `
+            <button class="cal-day ${ui.date===c.iso?'active':''}" data-pick-date="${c.iso}">
+              <div class="cal-dow">${c.dow}</div>
+              <div class="cal-num tabular">${c.num}</div>
+              <div class="cal-sub">${c.cnt} kapal · 75rb</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="seg-wrap" data-seg-group="schedF">
+          <div class="seg-pill"></div>
+          ${['Semua','Tersedia','Boarding','Hampir Penuh'].map(f => `<button class="seg-btn ${ui.schedFilter===f?'active':''}" data-sf="${f}">${f}</button>`).join('')}
+        </div>
+        <button class="btn btn-sm btn-soft" id="simRaceBtn">Simulasi Berebut Kursi Terakhir</button>
+      </div>
+
+      <div class="sched-list">
+        ${ui.loadingSched ? `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>` :
+          list.length ? list.map(s => {
+            const st = getStats(s.id);
+            const pct = st.cap ? Math.round((st.used / st.cap) * 100) : 0;
+            const fill = pct >= 90 ? 'danger' : pct >= 75 ? 'warn' : '';
+            const blocked = ['Berangkat','Dibatalkan'].includes(s.status) || st.avail < totalPax;
+            return `
+              <div class="sched-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-weight:700;font-size:15px;letter-spacing:-0.02em;">${esc(s.vessel)} <span class="xs muted fw-5">· ${esc(s.cls)}</span></div>
+                    <div class="xs muted">${esc(s.code)} · ${esc(s.gate)}</div>
+                  </div>
+                  ${badgeHTML(s.status)}
+                </div>
+                <div class="sched-main">
+                  <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px;">
+                    <div><div class="tabular fw-7" style="font-size:20px;">${esc(s.depart)}</div><div class="xs muted">${esc(s.origin.split(' ')[0])}</div></div>
+                    <div class="timeline-bar">
+                      <div class="timeline-line"></div>
+                      <span class="xs muted" style="white-space:nowrap;">60 mnt</span>
+                      <div class="timeline-line"></div>
+                    </div>
+                    <div style="text-align:right;"><div class="tabular fw-7" style="font-size:20px;">${esc(s.arrive)}</div><div class="xs muted">${esc(s.dest.split(' ')[0])}</div></div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="tabular fw-7" style="font-size:18px;">${fmtRp(s.price)}</div>
+                    <div class="xs muted">per dewasa</div>
+                  </div>
+                </div>
+                <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:170px;">
+                    <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+                      <span class="muted">Sisa <strong style="color:${st.avail<=10?'var(--red)':'var(--text)'};">${st.avail}</strong> / ${st.cap} kursi ${st.locked?`(${st.locked} terkunci)`:''}</span>
+                      <span class="tabular muted">${pct}%</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>
+                  </div>
+                  <button class="btn ${blocked?'btn-soft':'btn-primary'}" data-book="${s.id}" ${blocked?'disabled':''}>
+                    ${s.status==='Dibatalkan'?'Dibatalkan':s.status==='Berangkat'?'Sudah Berangkat':st.avail<totalPax?'Kuota Penuh':'Pesan'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="card-soft" style="text-align:center;padding:36px;" class="muted">Tidak ada jadwal sesuai filter pada tanggal ini.</div>`}
+      </div>
+    `;
+
+    document.getElementById('swapRouteBtn').onclick = (e) => {
+      e.currentTarget.classList.toggle('rotated');
+      const tmp = ui.origin; ui.origin = ui.dest; ui.dest = tmp;
+      setTimeout(triggerScheduleRefresh, 120);
+    };
+    document.getElementById('adMinus').onclick = () => { ui.adults = Math.max(1, ui.adults-1); renderPassenger(); };
+    document.getElementById('adPlus').onclick = () => { ui.adults = Math.min(6, ui.adults+1); renderPassenger(); };
+    document.getElementById('chMinus').onclick = () => { ui.children = Math.max(0, ui.children-1); renderPassenger(); };
+    document.getElementById('chPlus').onclick = () => { ui.children = Math.min(5, ui.children+1); renderPassenger(); };
+    document.getElementById('simRaceBtn').onclick = () => {
+      const target = list.find(s => getStats(s.id).avail > 0) || state.schedules[2];
+      const st = getStats(target.id);
+      const take = Math.max(1, Math.min(2, st.avail));
+      const raceId = 'BLK-RACE-' + Math.floor(100 + Math.random()*900);
+      state.orders.unshift({ id:raceId, scheduleId:target.id, userEmail:'other@demo.id', payment:'QRIS', status:'Menunggu Bayar', lockUntil:Date.now()+LOCK_MS, createdAt:new Date().toISOString(), total:take*TARIF.Dewasa, passengers:Array.from({length:take},(_,i)=>({name:`Penumpang Lain ${i+1}`,idType:'NIK',idNum:'2171010101990001',category:'Dewasa'})) });
+      addNotif('Kunci Kuota Simulasi', `${take} kursi di ${target.code} dikunci sementara oleh pemesan lain (Risiko #2 anti-oversell).`);
+      saveState(); playChime('tap'); renderPassenger();
+      toast(`${take} kursi di ${target.code} baru saja dikunci pengguna lain!`);
+    };
+  }
+
+  function openBookingModal(scheduleId) {
+    const s = state.schedules.find(x => x.id === scheduleId);
+    const u = userObj();
+    const totalPax = ui.adults + ui.children;
+    const total = ui.adults * TARIF.Dewasa + ui.children * TARIF.Anak;
+    const st = getStats(scheduleId);
+    if (!s || st.avail < totalPax) { playChime('err'); toast('Maaf, kuota kursi tidak mencukupi.'); return; }
+
+    const paxList = [
+      ...Array.from({ length: ui.adults }, (_, i) => ({ name: i===0 && u ? u.name : '', idType:'NIK', idNum: i===0 && u ? u.nik : '', category:'Dewasa' })),
+      ...Array.from({ length: ui.children }, () => ({ name:'', idType:'NIK', idNum:'', category:'Anak' }))
+    ];
+
+    openModal(`1/3 · Data Penumpang (${s.code})`, `
+      <div class="card-soft" style="margin-bottom:14px;padding:12px 14px;font-size:12.5px;">
+        <strong>${esc(s.vessel)}</strong> · ${fmtDateShort(s.date)} · ${esc(s.depart)}–${esc(s.arrive)}<br/>
+        <span class="muted">Batasan rilis v1: <strong>Tanpa pemilihan nomor kursi</strong> (tempat duduk bebas). Data dienkripsi &amp; dimasking.</span>
+      </div>
+      <form id="bkStep1" style="display:grid;gap:12px;">
+        ${paxList.map((p, i) => `
+          <div style="border:1px solid var(--border);border-radius:14px;padding:12px;display:grid;gap:8px;">
+            <div class="xs fw-6 muted">Penumpang ${i+1} · ${p.category}</div>
+            <input class="input" data-pi="${i}" data-pf="name" placeholder="Nama lengkap sesuai identitas" value="${esc(p.name)}" required />
+            <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;">
+              <select class="select" data-pi="${i}" data-pf="idType"><option>NIK</option><option>Paspor</option></select>
+              <input class="input tabular" data-pi="${i}" data-pf="idNum" placeholder="16 digit NIK / Paspor" value="${esc(p.idNum)}" required />
+            </div>
+          </div>
+        `).join('')}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+          <span class="muted">Total Bayar (${totalPax} org)</span>
+          <strong class="tabular" style="font-size:19px;">${fmtRp(total)}</strong>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Lanjut &amp; Kunci Kuota (15 Menit)</button>
+      </form>
+    `);
+
+    document.getElementById('bkStep1').onsubmit = (e) => {
+      e.preventDefault();
+      e.target.querySelectorAll('[data-pf]').forEach(el => { paxList[Number(el.dataset.pi)][el.dataset.pf] = el.value.trim(); });
+      for (const [i, p] of paxList.entries()) {
+        if (p.idType === 'NIK' && !/^\d{16}$/.test(p.idNum)) { playChime('err'); toast(`NIK Penumpang ${i+1} harus 16 digit angka.`); return; }
+        if (p.idType === 'Paspor' && p.idNum.length < 6) { playChime('err'); toast(`Paspor Penumpang ${i+1} min. 6 karakter.`); return; }
+      }
+      if (getStats(scheduleId).avail < paxList.length) { playChime('err'); toast('Kuota baru saja diambil pemesan lain!'); closeModal(); renderPassenger(); return; }
+      const orderId = genCode();
+      const order = { id:orderId, scheduleId, userEmail: u ? u.email : 'tamu@demo.id', payment:'QRIS', status:'Menunggu Bayar', lockUntil:Date.now()+LOCK_MS, createdAt:new Date().toISOString(), total, passengers:paxList };
+      state.orders.unshift(order);
+      addNotif('Kuota Dikunci (15 Menit)', `Pesanan ${orderId} dikunci sementara. Selesaikan pembayaran untuk menerbitkan E-Tiket QR.`);
+      saveState(); playChime('tap'); renderPassenger();
+      openPaymentModal(order.id);
+    };
+  }
+
+  function openPaymentModal(orderId) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    openModal(`2/3 · Pembayaran (${order.id})`, `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:var(--amber-soft);color:var(--amber);margin-bottom:14px;">
+        <span class="small fw-6">Batas Kunci Kuota</span>
+        <strong class="tabular" style="font-size:18px;" data-cd="${order.lockUntil}">15:00</strong>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Pilih Metode Pembayaran Digital (Sandbox)</label>
+        <select class="select" id="pmMethod">
+          ${['QRIS','Virtual Account','E-Wallet'].map(m => `<option ${order.payment===m?'selected':''}>${m}</option>`).join('')}
+        </select>
+      </div>
+      <div class="card-soft" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <span class="muted">Total Tagihan</span>
+        <strong class="tabular" style="font-size:20px;">${fmtRp(order.total)}</strong>
+      </div>
+      <div style="display:grid;gap:8px;">
+        <button class="btn btn-primary btn-lg btn-block" id="payNowBtn">Bayar Instan (Simulasi Berhasil)</button>
+        <button class="btn btn-secondary btn-block" id="payLaterBtn">Bayar Nanti (Simpan di Tab E-Tiket)</button>
+      </div>
+    `);
+    document.getElementById('pmMethod').onchange = (e) => { order.payment = e.target.value; saveState(); };
+    document.getElementById('payLaterBtn').onclick = () => { closeModal(); ui.passengerTab = 'tickets'; renderPassenger(); toast('Tersimpan sebagai Menunggu Bayar.'); };
+    document.getElementById('payNowBtn').onclick = (e) => {
+      e.currentTarget.disabled = true; e.currentTarget.textContent = 'Memverifikasi pembayaran…';
+      setTimeout(() => {
+        order.status = 'Siap Boarding'; delete order.lockUntil;
+        addNotif('Pembayaran Berhasil', `E-Tiket QR ${order.id} telah terbit dan tersimpan offline.`);
+        saveState(); playChime('ok'); renderPassenger(); openTicketModal(order.id);
+      }, 420);
+    };
+  }
+
+  function openTicketModal(orderId) {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    const s = state.schedules.find(x => x.id === o.scheduleId);
+    openModal(`E-Tiket Boarding Pass`, `
+      <div class="pass-card" id="activePassCard">
+        <div class="pass-top">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="mono" style="font-size:15px;">${esc(o.id)}</strong>
+            ${badgeHTML(o.status)}
+          </div>
+          <div class="xs muted">Tersedia Offline · ISO/IEC 18004 QR Code</div>
+        </div>
+        <div class="pass-body">
+          <div class="qr-frame"><canvas id="passQrCanvas"></canvas></div>
+          <div style="display:grid;gap:7px;font-size:12.5px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Kapal</span><strong>${esc(s?.vessel||'-')}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Rute</span><strong>${s?`${s.origin.split(' ')[0]} → ${s.dest.split(' ')[0]}`:'-'}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Jadwal</span><strong class="tabular">${s?`${fmtDateShort(s.date)} · ${s.depart}`:'-'}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Dermaga</span><strong>${esc(s?.gate||'-')}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Penumpang</span><span>${o.passengers.length} org (${esc(o.passengers[0]?.name||'')})</span></div>
+            <div style="display:flex;justify-content:space-between;"><span class="muted">Identitas (Masked)</span><span class="mono muted">${esc(maskId(o.passengers[0]?.idNum))}</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" id="dlPngBtn">Unduh PNG</button>
+        <button class="btn btn-secondary" id="printPassBtn">Cetak</button>
+      </div>
+      <button class="btn btn-blue btn-block" style="margin-top:8px;" id="jumpScanBtn">Uji Pindai di Panel Admin</button>
+    `);
+    requestAnimationFrame(() => QRCanvas.drawToCanvas(document.getElementById('passQrCanvas'), o.id, 172));
+    document.getElementById('dlPngBtn').onclick = () => QRCanvas.downloadPassPNG(o, s);
+    document.getElementById('printPassBtn').onclick = () => { document.getElementById('printArea').innerHTML = document.getElementById('activePassCard').outerHTML; window.print(); };
+    document.getElementById('jumpScanBtn').onclick = () => {
+      closeModal(); ui.adminTab = 'scanner'; setMode('admin');
+      setTimeout(() => { const inp = document.getElementById('scanInp'); if (inp) { inp.value = o.id; doScan(o.id); } }, 80);
+    };
+  }
+
+  function renderPassengerTickets(pC, myOrders) {
+    let list = myOrders;
+    if (ui.ticketFilter === 'Aktif (Lunas)') list = list.filter(o => o.status === 'Siap Boarding');
+    else if (ui.ticketFilter === 'Menunggu Bayar') list = list.filter(o => o.status === 'Menunggu Bayar');
+    else if (ui.ticketFilter === 'Selesai/Boarding') list = list.filter(o => ['Sudah Boarding','Selesai'].includes(o.status));
+    else if (ui.ticketFilter === 'Dibatalkan') list = list.filter(o => o.status === 'Dibatalkan');
+
+    pC.innerHTML = `
+      <div class="seg-wrap" data-seg-group="tFilt" style="margin-bottom:14px;">
+        <div class="seg-pill"></div>
+        ${['Semua','Aktif (Lunas)','Menunggu Bayar','Selesai/Boarding','Dibatalkan'].map(f => `<button class="seg-btn ${ui.ticketFilter===f?'active':''}" data-tf="${f}">${f}</button>`).join('')}
+      </div>
+      <div class="sched-list">
+        ${list.length ? list.map(o => {
+          const s = state.schedules.find(x => x.id === o.scheduleId);
+          return `
+            <div class="sched-card" style="cursor:pointer;" data-open-order="${o.id}">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong class="mono">${esc(o.id)}</strong>${badgeHTML(o.status)}
+              </div>
+              <div class="fw-6">${esc(s?.vessel||'-')} · ${esc(s?.depart||'')}</div>
+              <div class="xs muted" style="margin-bottom:8px;">${s?fmtDateShort(s.date):'-'} · ${o.passengers.length} penumpang · ${esc(o.payment)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="tabular">${fmtRp(o.total)}</strong>
+                ${o.status==='Menunggu Bayar' && o.lockUntil ? `<span class="xs fw-6" style="color:var(--amber);">Lanjut bayar · <span data-cd="${o.lockUntil}">--:--</span></span>` : `<span class="xs fw-6" style="color:var(--blue);">Buka E-Tiket QR →</span>`}
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="card-soft" style="text-align:center;padding:34px;">Belum ada tiket pada kategori ini.</div>`}
+      </div>
+      <div class="xs muted" style="text-align:center;margin-top:16px;">Refund otomatis &amp; pelacakan kapal real-time belum termasuk dalam rilis v1.</div>
+    `;
+  }
+
+  function renderPassengerProfile(pC, u) {
+    if (!u) {
+      pC.innerHTML = `<div class="card" style="max-width:440px;margin:0 auto;display:grid;gap:12px;">
+        <div style="font-size:18px;font-weight:700;">Masuk atau Daftar</div>
+        <button class="btn btn-blue btn-block" id="demoInBtn">Masuk Cepat (Budi Santoso)</button>
+        <form id="regNewForm" style="display:grid;gap:8px;border-top:1px solid var(--border);padding-top:12px;">
+          <input class="input" name="name" placeholder="Nama lengkap" required />
+          <input class="input" name="email" type="email" placeholder="Email" required />
+          <input class="input" name="nik" placeholder="NIK 16 digit" required />
+          <button type="submit" class="btn btn-primary btn-block">Daftar Akun Baru</button>
+        </form>
+      </div>`;
+      document.getElementById('demoInBtn').onclick = () => { state.currentUser = 'budi@demo.id'; saveState(); renderPassenger(); toast('Masuk sebagai Budi Santoso.'); };
+      document.getElementById('regNewForm').onsubmit = (e) => {
+        e.preventDefault(); const fd = new FormData(e.target);
+        state.users.push({ name:fd.get('name').trim(), email:fd.get('email').trim(), phone:'081200000000', nik:fd.get('nik').trim(), pass:'demo' });
+        state.currentUser = fd.get('email').trim(); saveState(); renderPassenger(); toast('Akun baru terdaftar.');
+      };
+      return;
+    }
+    pC.innerHTML = `<div class="card" style="max-width:460px;margin:0 auto;display:grid;gap:12px;">
+      <div><div style="font-size:20px;font-weight:700;">${esc(u.name)}</div><div class="small muted">${esc(u.email)}</div></div>
+      <form id="profForm" style="display:grid;gap:10px;">
+        <div class="field"><label>Nama Lengkap</label><input class="input" id="pfName" value="${esc(u.name)}" required /></div>
+        <div class="field"><label>NIK Default (Enkripsi &amp; Masking)</label><input class="input tabular" id="pfNik" value="${esc(u.nik)}" required /></div>
+        <button type="submit" class="btn btn-primary">Simpan Profil</button>
+      </form>
+      <button class="btn btn-danger" id="pfOutBtn">Keluar Akun</button>
+    </div>`;
+    document.getElementById('profForm').onsubmit = (e) => { e.preventDefault(); u.name = document.getElementById('pfName').value.trim(); u.nik = document.getElementById('pfNik').value.trim(); saveState(); renderPassenger(); toast('Profil diperbarui.'); };
+    document.getElementById('pfOutBtn').onclick = () => { state.currentUser = null; saveState(); renderPassenger(); toast('Anda telah keluar.'); };
+  }
+
+  /* =====================================================================
+     10. MODE B: ADMIN OPERATOR
+     ===================================================================== */
+  function renderAdmin() {
+    const host = document.getElementById('view-admin');
+    host.innerHTML = `
+      <div class="hero" style="margin-bottom:16px;">
+        <div><h1>Panel Admin Operator</h1><p>Pusat kendali jadwal, kuota real-time, pemindaian QR boarding, manifes offline, &amp; laporan penjualan.</p></div>
+      </div>
+      <div class="seg-wrap" data-seg-group="admTab" style="margin-bottom:18px;">
+        <div class="seg-pill"></div>
+        ${[['dashboard','Dasbor'],['schedules','Jadwal & Kuota'],['scanner','Scan QR'],['manifest','Manifes'],['reports','Laporan']].map(([k,l])=>`<button class="seg-btn ${ui.adminTab===k?'active':''}" data-admt="${k}">${l}</button>`).join('')}
+      </div>
+      <div id="admBody"></div>
+    `;
+    const body = document.getElementById('admBody');
+    if (ui.adminTab === 'dashboard') renderAdmDashboard(body);
+    else if (ui.adminTab === 'schedules') renderAdmSchedules(body);
+    else if (ui.adminTab === 'scanner') renderAdmScanner(body);
+    else if (ui.adminTab === 'manifest') renderAdmManifest(body);
+    else renderAdmReports(body);
+    bindTooltips(body);
+  }
+
+  function renderAdmDashboard(body) {
+    const paid = state.orders.filter(o => ['Siap Boarding','Sudah Boarding','Selesai'].includes(o.status));
+    const rev = paid.reduce((s, o) => s + o.total, 0);
+    const pax = paid.reduce((s, o) => s + o.passengers.length, 0);
+    const cap = state.schedules.slice(0,5).reduce((s, x) => s + x.cap, 0);
+    const used = state.schedules.slice(0,5).reduce((s, x) => s + getStats(x.id).used, 0);
+    const occ = cap ? Math.round((used / cap) * 100) : 0;
+    const bars = state.schedules.slice(0, 5).map(s => ({ code:s.code, val: getStats(s.id).used, cap: s.cap }));
+    const low = state.schedules.slice(0,5).map(s => ({ s, st:getStats(s.id) })).filter(x => x.st.avail <= 15);
+
+    body.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Pendapatan</div><div class="kpi-val tabular">${fmtRp(rev)}</div><div class="xs muted">${paid.length} transaksi lunas</div></div>
+        <div class="kpi-card"><div class="kpi-label">Tiket Terjual</div><div class="kpi-val tabular">${pax}</div><div class="xs muted">Penumpang terdata</div></div>
+        <div class="kpi-card"><div class="kpi-label">Okupansi Hari Ini</div><div class="kpi-val tabular">${occ}%</div><div class="xs muted">${used} / ${cap} kursi</div></div>
+        <div class="kpi-card"><div class="kpi-label">Keberangkatan Aktif</div><div class="kpi-val tabular">${state.schedules.length}</div><div class="xs muted">7 hari ke depan</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+        <div class="card">
+          <div class="fw-7" style="margin-bottom:12px;">Okupansi Kursi per Jadwal Hari Ini</div>
+          <svg viewBox="0 0 420 190" width="100%" height="190">
+            ${bars.map((b,i)=>{
+              const h = Math.max(8, Math.round((b.val/b.cap)*130)); const x = 28 + i*74; const y = 148 - h;
+              return `<g data-tip="${b.code}: ${b.val}/${b.cap} kursi (${Math.round(b.val/b.cap*100)}%)"><rect x="${x}" y="18" width="44" height="130" rx="8" fill="#F5F5F7"/><rect x="${x}" y="${y}" width="44" height="${h}" rx="8" fill="${b.val/b.cap>0.8?'#C9302C':'#1D1D1F'}"/><text x="${x+22}" y="170" text-anchor="middle" font-size="11" fill="#6E6E73">${b.code}</text></g>`;
+            }).join('')}
+          </svg>
+        </div>
+        <div class="card">
+          <div class="fw-7" style="margin-bottom:10px;">Peringatan Kuota Menipis (≤15 kursi)</div>
+          ${low.length ? low.map(({s,st})=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--amber-soft);margin-bottom:8px;"><div><strong class="small">${esc(s.code)} · ${esc(s.vessel)}</strong><div class="xs muted">${esc(s.depart)} WIB</div></div><span class="badge badge-red">Sisa ${st.avail}</span></div>`).join('') : `<div class="small muted">Semua jadwal hari ini masih aman.</div>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAdmSchedules(body) {
+    const q = ui.adminSearch.toLowerCase();
+    const list = state.schedules.filter(s => !q || `${s.code} ${s.vessel} ${s.date}`.toLowerCase().includes(q)).slice(0, 18);
+    body.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <input class="input" id="admSearchInp" style="max-width:260px;" placeholder="Cari kode / kapal / tanggal..." value="${esc(ui.adminSearch)}" />
+        <button class="btn btn-primary btn-sm" id="addSchBtn">+ Tambah Jadwal</button>
+      </div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Kode</th><th>Kapal &amp; Dermaga</th><th>Tanggal / Jam</th><th>Kuota</th><th>Status (Auto-Notif)</th><th>Aksi</th></tr></thead>
+        <tbody>${list.map(s => {
+          const st = getStats(s.id);
+          return `<tr>
+            <td class="mono fw-6">${esc(s.code)}</td>
+            <td>${esc(s.vessel)}<div class="xs muted">${esc(s.gate)}</div></td>
+            <td class="tabular small">${fmtDateShort(s.date)} · ${esc(s.depart)}</td>
+            <td class="tabular small"><strong>${st.used}</strong> / ${st.cap}</td>
+            <td><select class="select" style="min-height:32px;font-size:12px;width:auto;" data-sch-st="${s.id}">${SCHED_STATUSES.map(x=>`<option ${s.status===x?'selected':''}>${x}</option>`).join('')}</select></td>
+            <td><button class="btn btn-sm btn-danger" data-del-sch="${s.id}">Hapus</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+    let dt;
+    document.getElementById('admSearchInp').oninput = (e) => { clearTimeout(dt); dt = setTimeout(()=>{ ui.adminSearch = e.target.value; renderAdmSchedules(body); }, 120); };
+    document.getElementById('addSchBtn').onclick = () => {
+      state.schedules.unshift({ id:'JWL-'+Date.now(), code:'TF-BARU', vessel:'KM Bahari Express 02', cls:'Eksekutif', origin:PORT_TPI, dest:PORT_BTM, date:todayStr(0), depart:'17:00', arrive:'18:00', gate:'Dermaga 1 · A', cap:60, price:75000, status:'Tepat Waktu' });
+      saveState(); renderAdmSchedules(body); toast('Jadwal baru ditambahkan.');
+    };
+    body.querySelectorAll('[data-sch-st]').forEach(sel => sel.onchange = () => {
+      const s = state.schedules.find(x => x.id === sel.dataset.schSt); s.status = sel.value;
+      addNotif(`Update Jadwal ${s.code}`, `Status ${s.vessel} (${s.depart}) diperbarui menjadi ${s.status}.`);
+      saveState(); toast(`Status ${s.code} → ${s.status} (Penumpang dinotifikasi).`);
+    });
+    body.querySelectorAll('[data-del-sch]').forEach(b => b.onclick = () => {
+      const id = b.dataset.delSch;
+      if (getStats(id).used > 0) { playChime('err'); toast('Tidak dapat menghapus jadwal yang sudah memiliki pesanan aktif.'); return; }
+      confirmModal('Hapus Jadwal?', 'Jadwal ini akan dihapus permanen dari daftar keberangkatan.', 'Hapus', () => {
+        state.schedules = state.schedules.filter(x => x.id !== id); saveState(); renderAdmSchedules(body); toast('Jadwal dihapus.');
+      });
+    });
+  }
+
+  function renderAdmScanner(body) {
+    const qValid = state.orders.find(o => o.status === 'Siap Boarding')?.id;
+    const qUsed = state.orders.find(o => o.status === 'Sudah Boarding')?.id;
+    const qUnpaid = state.orders.find(o => o.status === 'Menunggu Bayar')?.id;
+
+    body.innerHTML = `<div class="scanner-grid">
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:10px;">Pemindai Tiket QR (Boarding Gate)</div>
+        <div class="viewfinder" style="margin-bottom:12px;">
+          <video id="camVid" playsinline autoplay muted class="hidden"></video>
+          <div class="vf-corners"><div class="vf-laser"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="scanInp" class="input mono" placeholder="Kode booking (cth. BLK-2612-1042)" />
+          <button id="scanBtn" class="btn btn-primary">Validasi</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-secondary" id="camToggleBtn">Aktifkan Kamera</button>
+          ${qValid?`<button class="btn btn-sm btn-soft" data-qs="${qValid}">Valid</button>`:''}
+          ${qUsed?`<button class="btn btn-sm btn-soft" data-qs="${qUsed}">Duplikat</button>`:''}
+          ${qUnpaid?`<button class="btn btn-sm btn-soft" data-qs="${qUnpaid}">Belum Lunas</button>`:''}
+          <button class="btn btn-sm btn-soft" data-qs="BLK-9999-XXXX">Tidak Ditemukan</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:10px;">Hasil Validasi &amp; Riwayat Scan</div>
+        <div style="margin-bottom:14px;">${ui.scanResult || `<div class="card-soft small muted">Pilih tombol uji cepat atau masukkan kode booking.</div>`}</div>
+        <div style="display:grid;gap:6px;max-height:220px;overflow-y:auto;">
+          ${state.scanLogs.slice(0,8).map(l=>`<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:12px;"><span class="mono fw-6">${esc(l.code)} <span class="muted fw-5">· ${esc(l.note)}</span></span><span class="badge ${l.result==='VALID'?'badge-green':'badge-red'}">${l.result}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+    document.getElementById('scanBtn').onclick = () => doScan(document.getElementById('scanInp').value);
+    body.querySelectorAll('[data-qs]').forEach(b => b.onclick = () => { document.getElementById('scanInp').value = b.dataset.qs; doScan(b.dataset.qs); });
+    document.getElementById('camToggleBtn').onclick = async () => {
+      try {
+        ui.scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const v = document.getElementById('camVid'); v.srcObject = ui.scannerStream; v.classList.remove('hidden');
+        toast('Kamera aktif.');
+      } catch { toast('Kamera tidak tersedia. Gunakan input manual / uji cepat.'); }
+    };
+  }
+
+  function doScan(raw) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!code) return;
+    const o = state.orders.find(x => x.id.toUpperCase() === code);
+    const nowIso = new Date().toISOString();
+    if (!o) {
+      playChime('err');
+      ui.scanResult = `<div style="padding:14px;border-radius:14px;background:var(--red-soft);color:var(--red);"><strong>Tidak Ditemukan</strong><div class="small">Kode ${esc(code)} tidak terdaftar.</div></div>`;
+      state.scanLogs.unshift({ code, result:'DITOLAK', note:'Tidak ditemukan', time:nowIso });
+    } else if (o.status === 'Siap Boarding') {
+      playChime('ok');
+      o.status = 'Sudah Boarding'; o.boardedAt = nowIso;
+      addNotif('Boarding Berhasil', `Tiket ${o.id} telah dipindai di pintu boarding.`);
+      ui.scanResult = `<div style="padding:14px;border-radius:14px;background:var(--green-soft);color:var(--green);"><strong>VALID — Sudah Boarding</strong><div class="small">${esc(o.id)} · ${o.passengers.length} penumpang</div></div>`;
+      state.scanLogs.unshift({ code:o.id, result:'VALID', note:'Boarding berhasil', time:nowIso });
+    } else {
+      playChime('err');
+      const note = o.status === 'Sudah Boarding' ? 'Duplikat / sudah dipindai' : o.status;
+      ui.scanResult = `<div style="padding:14px;border-radius:14px;background:var(--red-soft);color:var(--red);"><strong>DITOLAK — ${esc(note)}</strong><div class="small">Kode ${esc(o.id)} tidak dapat digunakan kembali.</div></div>`;
+      state.scanLogs.unshift({ code:o.id, result:'DITOLAK', note, time:nowIso });
+    }
+    saveState(); renderAdmScanner(document.getElementById('admBody'));
+  }
+
+  function renderAdmManifest(body) {
+    const s = state.schedules.find(x => x.id === ui.manifestSchedId) || state.schedules[0];
+    const rows = [];
+    state.orders.filter(o => o.scheduleId === s.id && ['Siap Boarding','Sudah Boarding','Selesai'].includes(o.status))
+      .forEach(o => o.passengers.forEach(p => rows.push({ orderId:o.id, status:o.status, ...p })));
+
+    body.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <select class="select" id="manSel" style="max-width:340px;">${state.schedules.slice(0,10).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.code)} · ${esc(x.vessel)} (${fmtDateShort(x.date)})</option>`).join('')}</select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-green badge-nodot">Cache Offline Siap</span>
+          <button class="btn btn-sm btn-secondary" id="togNikBtn">${ui.showNik?'Samarkan NIK':'Tampilkan NIK'}</button>
+          <button class="btn btn-sm btn-secondary" id="prManBtn">Cetak A4</button>
+          <button class="btn btn-sm btn-primary" id="dlManCsvBtn">Unduh CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="manTbl"><table class="data">
+        <thead><tr><th>No</th><th>Kode</th><th>Nama</th><th>Identitas</th><th>Kategori</th><th>Status</th></tr></thead>
+        <tbody>${rows.length?rows.map((r,i)=>`<tr><td class="tabular">${i+1}</td><td class="mono">${esc(r.orderId)}</td><td class="fw-6">${esc(r.name)}</td><td class="mono">${esc(ui.showNik?r.idNum:maskId(r.idNum))}</td><td>${esc(r.category)}</td><td>${badgeHTML(r.status)}</td></tr>`).join(''):`<tr><td colspan="6" style="text-align:center;" class="muted">Belum ada penumpang lunas.</td></tr>`}</tbody>
+      </table></div>
+    </div>`;
+    document.getElementById('manSel').onchange = (e) => { ui.manifestSchedId = e.target.value; renderAdmManifest(body); };
+    document.getElementById('togNikBtn').onclick = () => { ui.showNik = !ui.showNik; renderAdmManifest(body); };
+    document.getElementById('prManBtn').onclick = () => { document.getElementById('printArea').innerHTML = `<h2>Manifes ${esc(s.vessel)} (${esc(s.code)})</h2>${document.getElementById('manTbl').innerHTML}`; window.print(); };
+    document.getElementById('dlManCsvBtn').onclick = () => {
+      const csv = '\uFEFF' + [['No','Kode','Nama','Identitas','Kategori','Status'],...rows.map((r,i)=>[i+1,r.orderId,r.name,ui.showNik?r.idNum:maskId(r.idNum),r.category,r.status])].map(a=>a.map(v=>`"${v}"`).join(',')).join('\n');
+      downloadFile(`manifes-${s.code}.csv`, csv);
+    };
+  }
+
+  function renderAdmReports(body) {
+    const list = state.orders.filter(o => (ui.repStatus==='Semua'||o.status===ui.repStatus) && (ui.repMethod==='Semua'||o.payment===ui.repMethod));
+    const methods = ['QRIS','Virtual Account','E-Wallet'].map(m => ({ m, sum: state.orders.filter(o => o.payment===m && ['Siap Boarding','Sudah Boarding','Selesai'].includes(o.status)).reduce((s,o)=>s+o.total,0) }));
+    const maxM = Math.max(1, ...methods.map(x => x.sum));
+
+    body.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="select" id="repStSel" style="width:auto;">${['Semua','Siap Boarding','Sudah Boarding','Menunggu Bayar','Dibatalkan'].map(x=>`<option ${ui.repStatus===x?'selected':''}>${x}</option>`).join('')}</select>
+          <select class="select" id="repMtSel" style="width:auto;">${['Semua','QRIS','Virtual Account','E-Wallet'].map(x=>`<option ${ui.repMethod===x?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" id="prRepBtn">Cetak</button>
+          <button class="btn btn-sm btn-primary" id="dlRepCsvBtn">Ekspor CSV</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px;">
+        ${methods.map(x=>`<div class="card-bento" style="padding:12px;"><div class="xs muted">${x.m}</div><div class="tabular fw-7" style="margin:2px 0 6px;">${fmtRp(x.sum)}</div><div class="progress-track"><div class="progress-fill" style="width:${Math.round(x.sum/maxM*100)}%"></div></div></div>`).join('')}
+      </div>
+      <div class="table-wrap" id="repTbl"><table class="data">
+        <thead><tr><th>Kode</th><th>Metode</th><th>Penumpang</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>${list.map(o=>`<tr><td class="mono fw-6">${esc(o.id)}</td><td>${esc(o.payment)}</td><td>${o.passengers.length} org</td><td>${badgeHTML(o.status)}</td><td class="tabular fw-6">${fmtRp(o.total)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+    document.getElementById('repStSel').onchange = (e) => { ui.repStatus = e.target.value; renderAdmReports(body); };
+    document.getElementById('repMtSel').onchange = (e) => { ui.repMethod = e.target.value; renderAdmReports(body); };
+    document.getElementById('prRepBtn').onclick = () => { document.getElementById('printArea').innerHTML = `<h2>Laporan Penjualan TiketFerry Kepri</h2>${document.getElementById('repTbl').innerHTML}`; window.print(); };
+    document.getElementById('dlRepCsvBtn').onclick = () => {
+      const csv = '\uFEFF' + [['Kode','Metode','Penumpang','Status','Total'],...list.map(o=>[o.id,o.payment,o.passengers.length,o.status,o.total])].map(a=>a.map(v=>`"${v}"`).join(',')).join('\n');
+      downloadFile('laporan-penjualan-tiketferry.csv', csv);
+    };
+  }
+
+  function downloadFile(name, content) {
+    const b = new Blob([content], { type:'text/csv;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click();
+    toast(`${name} berhasil diunduh.`);
+  }
+
+  /* =====================================================================
+     11. MODE C: PMBOK SUMMARY (5 Sub-tabs, 100% Report Match)
+     ===================================================================== */
+  function renderPmbok() {
+    const host = document.getElementById('view-pmbok');
+    host.innerHTML = `
+      <div class="hero" style="margin-bottom:16px;">
+        <div><h1>Ringkasan Proyek PMBOK</h1><p>PT Bahari Lintas Kepri · 4 Jan – 23 Apr 2027 (16 Minggu) · Total Anggaran <strong>Rp107.470.000</strong></p></div>
+      </div>
+      <div class="seg-wrap" data-seg-group="pmTab" style="margin-bottom:18px;">
+        <div class="seg-pill"></div>
+        ${[['charter','Charter & Ruang Lingkup'],['gantt','WBS & Gantt 16 Minggu'],['budget','Anggaran Rp107,47 Jt'],['risk','Risiko & Heatmap 5×5'],['gov','Mutu, Stakeholder & Tata Kelola']].map(([k,l])=>`<button class="seg-btn ${ui.pmbokTab===k?'active':''}" data-pmt="${k}">${l}</button>`).join('')}
+      </div>
+      <div id="pmBody"></div>
+    `;
+    const body = document.getElementById('pmBody');
+    if (ui.pmbokTab === 'charter') renderPmCharter(body);
+    else if (ui.pmbokTab === 'gantt') renderPmGantt(body);
+    else if (ui.pmbokTab === 'budget') renderPmBudget(body);
+    else if (ui.pmbokTab === 'risk') renderPmRisk(body);
+    else renderPmGov(body);
+  }
+
+  function renderPmCharter(body) {
+    body.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Klien / Sponsor</div><div style="font-weight:700;margin-top:6px;">PT Bahari Lintas Kepri</div><div class="xs muted">Dir. Operasional (fiktif)</div></div>
+        <div class="kpi-card"><div class="kpi-label">Jadwal Proyek</div><div style="font-weight:700;margin-top:6px;">4 Jan – 23 Apr 2027</div><div class="xs muted">16 minggu · Libur Idulfitri ~Mar</div></div>
+        <div class="kpi-card"><div class="kpi-label">Anggaran Total</div><div class="kpi-val tabular" style="font-size:22px;">Rp107.470.000</div><div class="xs muted">Termasuk kontingensi 10%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Tim Pelaksana</div><div class="kpi-val tabular" style="font-size:22px;">7 Orang</div><div class="xs muted">PM, BA, UI/UX, 2 Mobile, BE, QA</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+        <div class="card"><div class="fw-7" style="color:var(--green);margin-bottom:8px;">In-Scope (Rilis v1)</div><ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:5px;"><li>Registrasi &amp; login</li><li>Pencarian jadwal &amp; status keberangkatan</li><li>Pemesanan, data penumpang, pembayaran digital</li><li>E-tiket QR (offline) &amp; riwayat pesanan</li><li>Notifikasi &amp; panel admin jadwal/kuota/scan/laporan</li></ul></div>
+        <div class="card"><div class="fw-7" style="color:var(--red);margin-bottom:8px;">Out-of-Scope (Rilis v1)</div><ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:5px;"><li>Pelacakan kapal GPS real-time</li><li>Pemilihan nomor kursi</li><li>Rute internasional</li><li>Integrasi sistem imigrasi</li><li>Refund otomatis</li></ul></div>
+      </div>
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:10px;">Tim Perencana — Teknik Informatika UMRAH (Tanjungpinang, 2026)</div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Nama</th><th>NIM</th><th>Peran</th><th>Tanggung Jawab</th></tr></thead>
+        <tbody>${PMBOK_TEAM_PLAN.map(t=>`<tr><td class="fw-6">${esc(t.name)}</td><td class="mono">${t.nim}</td><td>${esc(t.role)}</td><td class="muted small">${esc(t.desc)}</td></tr>`).join('')}</tbody></table></div>
+      </div>
+    `;
+  }
+
+  function renderPmGantt(body) {
+    const rows = ui.ganttOnlyCrit ? PMBOK_WBS.filter(w => w.critical) : PMBOK_WBS;
+    body.innerHTML = `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="small muted">Jalur Kritis: <strong>1.1 → 2.1 → 2.2 → 3.2 → 4.3 → 5.1 → 5.2 → 5.3 → 6.1 → 6.2</strong></div>
+        <button class="btn btn-sm ${ui.ganttOnlyCrit?'btn-primary':'btn-secondary'}" id="togCritBtn">${ui.ganttOnlyCrit?'Tampilkan Semua WBS':'Jalur Kritis Saja'}</button>
+      </div>
+      <div class="gantt-wrap"><table class="gantt-table">
+        <thead><tr><th>Paket Pekerjaan (WBS)</th>${Array.from({length:16},(_,i)=>`<th class="${(i+1)>=10&&(i+1)<=12?'gantt-holiday':''}">M${i+1}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${rows.map(w=>`<tr><td><strong>${w.code}</strong> ${esc(w.name)}</td>${Array.from({length:16},(_,i)=>{
+            const wk = i+1; const on = wk>=w.start && wk<=w.end;
+            return `<td class="${wk>=10&&wk<=12?'gantt-holiday':''}">${on?`<div class="gantt-bar ${w.critical?'critical':''}" data-w="${w.code}"></div>`:''}</td>`;
+          }).join('')}</tr>`).join('')}
+          <tr style="background:var(--surface-2);"><td><strong>6 Milestone Utama</strong></td>${Array.from({length:16},(_,i)=>{
+            const ms = PMBOK_MILESTONES.find(m=>m.w===i+1);
+            return `<td>${ms?`<span class="milestone-diamond" title="M${ms.w}: ${ms.label}"></span>`:''}</td>`;
+          }).join('')}</tr>
+        </tbody>
+      </table></div>
+      <div class="xs muted" style="margin-top:8px;">Area diarsir M10–M12 menandai perkiraan <strong>Libur Idulfitri (~Maret 2027)</strong>. Klik batang WBS untuk detail biaya.</div>
+      <div id="wbsInfo" class="card-soft small" style="margin-top:10px;">${ui.selectedWbs ? formatWbsDetail(ui.selectedWbs) : 'Klik salah satu batang jadwal WBS di atas untuk melihat rincian.'}</div>
+    </div>`;
+    document.getElementById('togCritBtn').onclick = () => { ui.ganttOnlyCrit = !ui.ganttOnlyCrit; renderPmGantt(body); };
+    body.querySelectorAll('[data-w]').forEach(el => el.onclick = () => {
+      ui.selectedWbs = el.dataset.w;
+      document.getElementById('wbsInfo').innerHTML = formatWbsDetail(ui.selectedWbs);
+    });
+  }
+  const formatWbsDetail = code => {
+    const w = PMBOK_WBS.find(x => x.code === code);
+    return w ? `<strong>${w.code} ${esc(w.name)}</strong> · Minggu ${w.start}–${w.end} · Pendahulu: ${esc(w.pred)} · PJ: <strong>${esc(w.pj)}</strong> · Volume: ${esc(w.effort)} · Subtotal: <strong class="tabular">${fmtRp(w.cost)}</strong>` : '';
+  };
+
+  function renderPmBudget(body) {
+    const labor = 85000000, nonLabor = 12700000, cont = 9770000, total = 107470000;
+    const c = 2 * Math.PI * 52;
+    const pL = (labor/total)*c, pN = (nonLabor/total)*c, pC = (cont/total)*c;
+    const rows = [
+      ...(ui.budgetFilter!=='Nontenaga Kerja' ? PMBOK_WBS.map(w=>({ cat:'Tenaga Kerja', name:`${w.code} ${w.name}`, vol:w.effort, sub:w.cost })) : []),
+      ...(ui.budgetFilter!=='Tenaga Kerja' ? PMBOK_NON_LABOR.map(n=>({ cat:'Nontenaga Kerja', name:n.item, vol:n.vol, sub:n.sub })) : [])
+    ];
+    body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+      <div class="card" style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="52" fill="none" stroke="#F5F5F7" stroke-width="18"/>
+          <circle cx="70" cy="70" r="52" fill="none" stroke="#1D1D1F" stroke-width="18" stroke-dasharray="${pL} ${c}" transform="rotate(-90 70 70)"/>
+          <circle cx="70" cy="70" r="52" fill="none" stroke="#0071E3" stroke-width="18" stroke-dasharray="${pN} ${c}" stroke-dashoffset="${-pL}" transform="rotate(-90 70 70)"/>
+          <circle cx="70" cy="70" r="52" fill="none" stroke="#B4690E" stroke-width="18" stroke-dasharray="${pC} ${c}" stroke-dashoffset="${-(pL+pN)}" transform="rotate(-90 70 70)"/>
+        </svg>
+        <div style="display:grid;gap:8px;font-size:13px;">
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#1D1D1F;margin-right:8px;"></span>Tenaga Kerja: <strong class="tabular">Rp85.000.000</strong></div>
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#0071E3;margin-right:8px;"></span>Nontenaga Kerja: <strong class="tabular">Rp12.700.000</strong></div>
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#B4690E;margin-right:8px;"></span>Kontingensi 10%: <strong class="tabular">Rp9.770.000</strong></div>
+          <div style="border-top:1px solid var(--border);padding-top:6px;">Total: <strong class="tabular" style="font-size:16px;">Rp107.470.000</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:8px;">Tarif Asumsi per Orang-Hari</div>
+        <div class="small muted" style="display:grid;gap:5px;">
+          <div>PM, Mobile Dev, Backend Dev: <strong class="tabular" style="color:var(--text);">Rp500.000</strong></div>
+          <div>Business Analyst &amp; UI/UX: <strong class="tabular" style="color:var(--text);">Rp400.000</strong></div>
+          <div>QA Tester: <strong class="tabular" style="color:var(--text);">Rp350.000</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="seg-wrap" data-seg-group="budF" style="margin-bottom:12px;"><div class="seg-pill"></div>
+        ${['Semua','Tenaga Kerja','Nontenaga Kerja'].map(f=>`<button class="seg-btn ${ui.budgetFilter===f?'active':''}" data-bf="${f}">${f}</button>`).join('')}
+      </div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Kategori</th><th>Item</th><th>Volume</th><th>Subtotal</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td><span class="badge badge-neutral badge-nodot">${r.cat}</span></td><td class="fw-5">${esc(r.name)}</td><td class="small muted">${esc(r.vol)}</td><td class="tabular fw-6">${fmtRp(r.sub)}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+    body.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { ui.budgetFilter = b.dataset.bf; renderPmBudget(body); });
+  }
+
+  function renderPmRisk(body) {
+    const filtered = ui.selectedRiskCell ? PMBOK_RISKS.filter(r => `${r.p}x${r.d}` === ui.selectedRiskCell) : PMBOK_RISKS;
+    body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="fw-7">Heatmap Probabilitas × Dampak (5×5)</div>
+          ${ui.selectedRiskCell?`<button class="btn btn-sm btn-soft" id="clrHmBtn">Reset</button>`:''}
+        </div>
+        <div class="heatmap-grid">
+          ${[5,4,3,2,1].map(p=>`<div class="xs muted" style="display:grid;place-items:center;font-weight:600;">P${p}</div>`+[1,2,3,4,5].map(d=>{
+            const sc = p*d; const cls = sc>=15?'hm-high':sc>=8?'hm-med':'hm-low';
+            const cnt = PMBOK_RISKS.filter(r=>r.p===p&&r.d===d).length;
+            return `<button class="hm-cell ${cls} ${ui.selectedRiskCell===`${p}x${d}`?'selected':''}" data-hm="${p}x${d}">${cnt?`${cnt}`:''}</button>`;
+          }).join('')).join('')}
+          <div></div>${[1,2,3,4,5].map(d=>`<div class="xs muted" style="text-align:center;font-weight:600;">D${d}</div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:10px;">Risk Register (${filtered.length} Risiko)</div>
+        <div style="display:grid;gap:8px;">
+          ${filtered.map(r=>`<div class="card-bento" style="padding:12px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong>${esc(r.name)}</strong><span class="badge ${r.score>=15?'badge-red':'badge-amber'} badge-nodot">P${r.p}×D${r.d} = ${r.score} (${r.cat})</span></div>
+            <div class="xs muted">${esc(r.resp)} · Pemilik: <strong>${esc(r.owner)}</strong></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+    const clr = document.getElementById('clrHmBtn'); if (clr) clr.onclick = () => { ui.selectedRiskCell = null; renderPmRisk(body); };
+    body.querySelectorAll('[data-hm]').forEach(b => b.onclick = () => { ui.selectedRiskCell = b.dataset.hm; renderPmRisk(body); });
+  }
+
+  function renderPmGov(body) {
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="fw-7" style="margin-bottom:10px;">Kuadran Stakeholder (Power–Interest Grid 2×2)</div>
+        <div class="quad-grid">
+          <div class="quad-cell"><div class="xs fw-6 muted" style="margin-bottom:6px;">Pengaruh Tinggi · Kepentingan Tinggi (Kelola Erat)</div><strong>Direktur Operasional (Sponsor)</strong></div>
+          <div class="quad-cell"><div class="xs fw-6 muted" style="margin-bottom:6px;">Pengaruh Tinggi · Kepentingan Sedang/Rendah</div><strong>Pengelola Pelabuhan</strong><div class="small muted">Konsultasi berkala</div><strong style="display:block;margin-top:6px;">Dinas Perhubungan</strong><div class="small muted">Jaga kepatuhan aturan</div></div>
+          <div class="quad-cell"><div class="xs fw-6 muted" style="margin-bottom:6px;">Pengaruh Sedang/Rendah · Kepentingan Tinggi</div><strong>Staf Loket &amp; Boarding</strong><div class="small muted">Libatkan dan latih</div><strong style="display:block;margin-top:6px;">Penumpang</strong><div class="small muted">Survei &amp; uji usability</div></div>
+          <div class="quad-cell"><div class="xs fw-6 muted" style="margin-bottom:6px;">Pengaruh Sedang · Kepentingan Rendah (Pantau)</div><strong>Penyedia Pembayaran</strong></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+        <div class="card"><div class="fw-7" style="margin-bottom:8px;">Manajemen Mutu (6 Kriteria)</div>${PMBOK_QUALITY.map(([a,k,p])=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><strong>${a}:</strong> ${k} <span class="muted">(${p})</span></div>`).join('')}</div>
+        <div class="card"><div class="fw-7" style="margin-bottom:8px;">Manajemen Komunikasi (4 Jalur)</div>${PMBOK_COMM.map(([k,p,m,f])=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><strong>${k}</strong> · ${p} <span class="muted">(${m}, ${f})</span></div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="fw-7" style="margin-bottom:8px;">Alur Change Request &amp; Integrasi</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;">
+          <span class="badge badge-neutral badge-nodot">Pengajuan Change Request</span> →
+          <span class="badge badge-neutral badge-nodot">Analisis Dampak</span> →
+          <span class="badge badge-blue badge-nodot">≤2 hari tanpa biaya: PM</span> /
+          <span class="badge badge-amber badge-nodot">&gt;2 hari atau ada biaya: Sponsor</span>
+        </div>
+      </div>
+    `;
+  }
+
+  /* =====================================================================
+     12. GLOBAL EVENT DELEGATION
+     ===================================================================== */
+  document.addEventListener('click', (e) => {
+    const mode = e.target.closest('[data-mode]'); if (mode) return setMode(mode.dataset.mode);
+    const pv = e.target.closest('[data-pview]'); if (pv) { ui.passengerView = pv.dataset.pview; return renderPassenger(); }
+    const pt = e.target.closest('[data-ptab]'); if (pt) { ui.passengerTab = pt.dataset.ptab; return renderPassenger(); }
+    const pd = e.target.closest('[data-pick-date]'); if (pd) { ui.date = pd.dataset.pickDate; return triggerScheduleRefresh(); }
+    const sf = e.target.closest('[data-sf]'); if (sf) { ui.schedFilter = sf.dataset.sf; return renderPassenger(); }
+    const tf = e.target.closest('[data-tf]'); if (tf) { ui.ticketFilter = tf.dataset.tf; return renderPassenger(); }
+    const bk = e.target.closest('[data-book]'); if (bk) return openBookingModal(bk.dataset.book);
+    const oo = e.target.closest('[data-open-order]'); if (oo) {
+      const o = state.orders.find(x => x.id === oo.dataset.openOrder);
+      return o && o.status === 'Menunggu Bayar' ? openPaymentModal(o.id) : openTicketModal(oo.dataset.openOrder);
+    }
+    const at = e.target.closest('[data-admt]'); if (at) { ui.adminTab = at.dataset.admt; return renderAdmin(); }
+    const pmt = e.target.closest('[data-pmt]'); if (pmt) { ui.pmbokTab = pmt.dataset.pmt; return renderPmbok(); }
+  });
+
+  document.getElementById('toggleOfflineBtn').onclick = (e) => {
+    ui.offline = !ui.offline; e.currentTarget.classList.toggle('active-on', ui.offline);
+    if (ui.mode === 'passenger') renderPassenger();
+    toast(ui.offline ? 'Mode Offline simulasi diaktifkan.' : 'Koneksi 4G dipulihkan.');
+  };
+  document.getElementById('toggleSoundBtn').onclick = (e) => {
+    ui.soundOn = !ui.soundOn; e.currentTarget.style.opacity = ui.soundOn ? '1' : '0.4';
+    e.currentTarget.title = `Suara Chime: ${ui.soundOn ? 'Aktif' : 'Nonaktif'}`;
+    toast(`Suara chime ${ui.soundOn ? 'diaktifkan' : 'dinonaktifkan'}.`);
+  };
+  document.getElementById('openNotifBtn').onclick = openDrawer;
+  document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+  document.getElementById('drawerOv').onclick = closeDrawer;
+  document.getElementById('markAllReadBtn').onclick = () => { state.notifications.forEach(n => n.read = true); saveState(); openDrawer(); };
+  document.getElementById('modalCloseBtn').onclick = closeModal;
+  document.getElementById('modalOverlay').onclick = (e) => { if (e.target.id === 'modalOverlay') closeModal(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+
+  document.getElementById('resetDemoBtn').onclick = () => {
+    confirmModal('Reset Data Demo?', 'Seluruh jadwal, pesanan, kuota terkunci, notifikasi, dan log pemindaian akan dikembalikan ke data awal simulasi UMRAH 2026.', 'Reset Sekarang', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createSeed(); ui.scanResult = null;
+      saveState(); renderCurrent(); toast('Data demo berhasil direset.');
+    });
+  };
+
+  expireLocks();
+  renderCurrent();
+})();
+</script>
+</body>
+</html>
