@@ -8,7 +8,7 @@ Prototipe antarmuka web interaktif berbasis **PMBOK Edisi ke-6** untuk mata kuli
 
 ## Live Demo
 
-* **GitHub Pages:** `https://USERNAME_TUAN.github.io/tiketferry-kepri/`
+* **GitHub Pages:** `https://SANDY092224.github.io/tiketferry-kepri/`
 * **Video Presentasi Simulasi:** `[Tempel tautan YouTube / Google Drive]`
 * **Laporan & Slide:** `[Opsional: tempel tautan folder Google Drive]`
 
