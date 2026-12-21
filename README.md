@@ -49,4 +49,4 @@ Prototipe dibangun dalam **satu file HTML mandiri** (HTML, CSS, dan JavaScript m
 
 1. Unduh file `index.html` atau lakukan *clone* repositori ini:
    ```bash
-   git clone [https://github.com/USERNAME_TUAN/tiketferry-kepri.git](https://github.com/USERNAME_TUAN/tiketferry-kepri.git)
+   git clone [https://github.com/SANDY092224/tiketferry-kepri.git](https://github.com/SANDY092224/tiketferry-kepri.git)
